@@ -4,29 +4,25 @@ declare(strict_types=1);
 
 namespace Scaffold\CoreBundle\DataFixtures;
 
-use App\Entity\User;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Persistence\ObjectManager;
 use Generator;
+use Scaffold\CoreBundle\Factory\UserFactory;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 class UserFixtures extends Fixture implements FixtureGroupInterface
 {
     public function __construct(
         private readonly UserPasswordHasherInterface $passwordHasher,
+        private readonly UserFactory $userFactory,
     ) {
     }
 
     public function load(ObjectManager $manager): void
     {
-        // Only load the fixtures if we're using the User logic
-        if (class_exists(User::class) === false) {
-            return;
-        }
-
         foreach ($this->getUserDetails() as $index => $details) {
-            $user = new User();
+            $user = $this->userFactory->create();
             $user->setEmail($details['email']);
             $user->setFirstName($details['firstName']);
             $user->setSurname($details['surname']);
@@ -36,7 +32,7 @@ class UserFixtures extends Fixture implements FixtureGroupInterface
             $user->setPassword($hashedPassword);
 
             $manager->persist($user);
-            $this->addReference('user_'.$index + 1, $user);
+            $this->addReference('scaffold_user_'.$index + 1, $user);
         }
 
         $manager->flush();
@@ -55,11 +51,21 @@ class UserFixtures extends Fixture implements FixtureGroupInterface
         ];
 
         yield [
-            'email' => 'user@email.address',
-            'firstName' => 'Normal',
-            'surname' => 'User',
+            'email' => 'workspace.admin@email.address',
+            'firstName' => 'Workspace',
+            'surname' => 'Admin',
             'roles' => [
                 'ROLE_WORKSPACE_ADMIN',
+            ],
+            'password' => 'password',
+        ];
+
+        yield [
+            'email' => 'user@email.address',
+            'firstName' => 'Standard',
+            'surname' => 'User',
+            'roles' => [
+                'ROLE_USER',
             ],
             'password' => 'password',
         ];

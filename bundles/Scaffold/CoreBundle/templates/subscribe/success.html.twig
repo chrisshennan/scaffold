@@ -1,0 +1,15 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Setting up your subscription...{% endblock %}
+
+{% block head %}
+    {{ parent() }}
+    <meta http-equiv="refresh" content="3">
+{% endblock %}
+
+{% block body %}
+    <div class="flex flex-col items-center justify-center text-center px-4">
+        <h1 class="text-2xl font-semibold mb-4">Payment received — setting up your subscription...</h1>
+        <p class="text-gray-600">This page will refresh automatically. Please wait a moment.</p>
+    </div>
+{% endblock %}

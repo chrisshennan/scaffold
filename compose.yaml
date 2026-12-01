@@ -7,11 +7,12 @@ services:
             - MYSQL_ROOT_HOST=%
         ports:
             - target: 3306
-              published: ${MYSQL_PORT:-0} # 0 = random port
+              published: ${MYSQL_PORT_EXTERNAL:-0} # 0 = random port
               protocol: tcp
         healthcheck:
             test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
             timeout: 5s
+            interval: 5s
             retries: 5
             start_period: 60s
         volumes:
@@ -21,9 +22,7 @@ services:
     ###< doctrine/doctrine-bundle ###
 
     caddy:
-        build:
-            context: .
-            target: app-caddy-dev
+        image: chrisshennan/scaffold-caddy:2.11.7
         cap_add:
             - NET_ADMIN
         ports:
@@ -39,22 +38,36 @@ services:
             - default
 
     php:
-        build:
-            context: .
-            target: app-dev
+        image: chrisshennan/scaffold-php:8.5-dev
         working_dir: /app
+        environment:
+            APP_ENV: dev
+            APP_RELEASE: dev
+            PHP_IDE_CONFIG: "serverName=${APP_NAME:-scaffold}"
         volumes:
             - ./:/app:cached
             - ./config/docker/php/scaffold-dev-custom.local.ini:/usr/local/etc/php/conf.d/scaffold-dev-custom.local.ini
             - ./config/docker/php/scaffold-dev-xdebug.local.ini:/usr/local/etc/php/conf.d/scaffold-dev-xdebug.local.ini
-
-        environment:
-            PHP_IDE_CONFIG: "serverName=${APP_NAME:-scaffold}"
         depends_on:
-            - database
+            database:
+                condition: service_healthy
         networks:
             - default
 
+    mailpit:
+        image: axllent/mailpit:latest
+        environment:
+            MP_SMTP_AUTH_ACCEPT_ANY: 1
+            MP_SMTP_AUTH_ALLOW_INSECURE: 1
+        networks:
+            - default
+        ports:
+            - target: 8025
+              published: 8025
+              protocol: tcp
+            - target: 1025
+              published: 1025
+              protocol: tcp
 networks:
     default:
 

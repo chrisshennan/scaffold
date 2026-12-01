@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Scaffold\CoreBundle\Controller\Site;
 
-use App\Repository\BlogContentRepository;
+use Scaffold\CoreBundle\Repository\BlogContentRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 

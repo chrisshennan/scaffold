@@ -4,12 +4,21 @@ declare(strict_types=1);
 
 namespace Scaffold\CoreBundle\Repository;
 
-use App\Entity\Workspace;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\Persistence\ManagerRegistry;
+use Scaffold\CoreBundle\Entity\AbstractWorkspace;
+use Scaffold\CoreBundle\Entity\Workspace;
 
 /**
- * @extends ServiceEntityRepository<Workspace>
+ * @extends ServiceEntityRepository<AbstractWorkspace>
  */
-abstract class WorkspaceRepository extends ServiceEntityRepository
+class WorkspaceRepository extends ServiceEntityRepository
 {
+    /**
+     * @param class-string<AbstractWorkspace> $entityClass
+     */
+    public function __construct(ManagerRegistry $registry, string $entityClass = Workspace::class)
+    {
+        parent::__construct($registry, $entityClass);
+    }
 }

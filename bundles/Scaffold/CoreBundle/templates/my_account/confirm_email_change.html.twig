@@ -1,0 +1,25 @@
+{% extends '@ScaffoldCore/emails/base.html.twig' %}
+
+{% block title %}Confirm your new email address{% endblock %}
+
+{% block preheader %}Please confirm your new email address to finish updating your account.{% endblock %}
+
+{% block content %}
+    <p style="margin: 0 0 16px;">Hi{{ firstName ? ' ' ~ firstName }} &#128075;</p>
+    <p style="margin: 0 0 16px;">You recently asked to change the email address on your {{ scaffold_core.site.name }} account.</p>
+    <p style="margin: 0 0 16px;">Please confirm this new email address by clicking the link below.</p>
+
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin: 24px 0;">
+        <tr>
+            <td align="center" bgcolor="#d4820a" style="border-radius: 6px;">
+                <a href="{{ confirmationUrl }}" class="btn" style="display: inline-block; padding: 12px 28px; font-family: Arial, 'DM Sans', Helvetica, sans-serif; font-size: 16px; font-weight: bold; color: #ffffff; text-decoration: none; border-radius: 6px;">Confirm my new email</a>
+            </td>
+        </tr>
+    </table>
+
+    <p style="margin: 0 0 16px; font-size: 14px; color: #6b6b6b;">This link will expire in 24 hours.</p>
+
+    <p style="margin: 0 0 16px;">If you didn't request this change, you can safely ignore this email — your account email address will not be changed.</p>
+
+    <p style="margin: 24px 0 0;">Many thanks,<br>{{ scaffold_core.site.name }}</p>
+{% endblock %}

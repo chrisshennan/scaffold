@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Scaffold\CoreBundle\Twig;
 
-use App\Entity\Author;
+use Scaffold\CoreBundle\Entity\AbstractAuthor;
 use Scaffold\CoreBundle\Helper\ScaffoldParsedown;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
@@ -48,7 +48,7 @@ class ScaffoldContentExtension extends AbstractExtension
         return $imagePath;
     }
 
-    public function generateAuthorPicture(Author $author, int $width = 250): string
+    public function generateAuthorPicture(AbstractAuthor $author, int $width = 250): string
     {
         return 'https://www.gravatar.com/avatar/'.md5($author->getEmail()).'?s='.$width;
     }

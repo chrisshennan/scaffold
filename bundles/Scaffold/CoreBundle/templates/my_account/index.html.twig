@@ -1,0 +1,73 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}My Account{% endblock %}
+
+{% block body %}
+    <div class="grid grid-cols-2 gap-4 mb-5">
+        <div class="mb-5">
+            <a class="inline-flex items-center gap-x-1.5 text-sm text-gray-600 decoration-2 hover:underline focus:outline-hidden focus:underline dark:text-blue-500" href="{{ path('admin')}}">
+                <svg class="shrink-0 size-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                Back
+            </a>
+        </div>
+    </div>
+
+    {% for message in app.flashes('success') %}
+        <div class="mb-5 rounded-lg border border-green-300 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-800 dark:bg-green-950 dark:text-green-400">
+            {{ message }}
+        </div>
+    {% endfor %}
+
+    <div class="flex flex-col gap-6">
+        <div class="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden dark:bg-neutral-800 dark:border-neutral-700">
+            <div class="px-6 py-4 border-b border-gray-200 dark:border-neutral-700">
+                <h2 class="text-xl font-semibold text-gray-800 dark:text-neutral-200">
+                    Your details
+                </h2>
+                <p class="text-sm text-gray-500 dark:text-neutral-400">
+                    Update your name and email address. Changing your email requires confirmation via a link sent to the new address.
+                </p>
+            </div>
+            <div class="p-6">
+                {{ form_start(accountForm) }}
+                    {{ form_row(accountForm.firstName) }}
+                    {{ form_row(accountForm.surname) }}
+                    {{ form_row(accountForm.email) }}
+
+                    <div class="mt-5 text-end">
+                        {{ form_widget(accountForm.saveAccount, {
+                            attr: {
+                                class: 'btn py-2 px-3 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg border border-transparent bg-blue-600 text-white hover:bg-blue-700 focus:outline-none focus:bg-blue-700 disabled:opacity-50 disabled:pointer-events-none'
+                            }
+                        }) }}
+                    </div>
+                {{ form_end(accountForm) }}
+            </div>
+        </div>
+
+        <div class="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden dark:bg-neutral-800 dark:border-neutral-700">
+            <div class="px-6 py-4 border-b border-gray-200 dark:border-neutral-700">
+                <h2 class="text-xl font-semibold text-gray-800 dark:text-neutral-200">
+                    Change password
+                </h2>
+                <p class="text-sm text-gray-500 dark:text-neutral-400">
+                    You'll need to enter your current password to set a new one.
+                </p>
+            </div>
+            <div class="p-6">
+                {{ form_start(passwordForm) }}
+                    {{ form_row(passwordForm.currentPassword) }}
+                    {{ form_row(passwordForm.newPassword) }}
+
+                    <div class="mt-5 text-end">
+                        {{ form_widget(passwordForm.savePassword, {
+                            attr: {
+                                class: 'btn py-2 px-3 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg border border-transparent bg-blue-600 text-white hover:bg-blue-700 focus:outline-none focus:bg-blue-700 disabled:opacity-50 disabled:pointer-events-none'
+                            }
+                        }) }}
+                    </div>
+                {{ form_end(passwordForm) }}
+            </div>
+        </div>
+    </div>
+{% endblock %}

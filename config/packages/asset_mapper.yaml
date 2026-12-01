@@ -2,7 +2,8 @@ framework:
     asset_mapper:
         # The paths to make available to the asset mapper.
         paths:
-            - assets/
+            assets: ''
+            vendor/scaffold/core-bundle/assets/: 'scaffold-core'
         missing_import_mode: strict
 
 when@prod:

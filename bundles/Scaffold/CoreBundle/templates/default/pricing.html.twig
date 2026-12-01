@@ -1,0 +1,26 @@
+{% extends '@ScaffoldCore/base.html.twig' %}
+
+{% block title %}Pricing - {{ scaffold_core.site.name }}{% endblock %}
+
+{% block body %}
+    <div class="flex flex-col items-center justify-center px-4 py-12">
+        <h1 class="text-3xl font-bold mb-2 text-foreground">Pricing</h1>
+        <p class="text-muted-foreground mb-10">Simple, honest pricing for {{ scaffold_core.site.name }}.</p>
+
+        <div class="flex flex-wrap justify-center gap-6 w-full max-w-4xl">
+            {% for plan in plans %}
+                <div class="bg-layer border border-border rounded-2xl p-8 flex flex-col items-center text-center w-full max-w-xs shadow-sm">
+                    <h2 class="text-xl font-semibold text-foreground mb-2">{{ plan.name }}</h2>
+                    {% if plan.description %}
+                        <p class="text-muted-foreground text-sm mb-4">{{ plan.description }}</p>
+                    {% endif %}
+                    <p class="text-3xl font-bold text-foreground mb-6">{{ plan.price_label }}</p>
+                    <a href="{{ path('app_register') }}"
+                       class="bg-primary text-primary-foreground font-semibold px-6 py-3 rounded-lg hover:opacity-90 transition-opacity w-full">
+                        Get started
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+{% endblock %}

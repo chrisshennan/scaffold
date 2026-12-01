@@ -1,8 +1,12 @@
 # Link to build with scaffold documentation for full scaffold_core config
 scaffold_core:
+    workspace_class: App\Entity\Workspace
     site:
         name: "My Scaffold App"
         strapline: "The latest and greatest SaaS product"
+        contact_email: "CHANGE_ME"
+        domain: "CHANGE_ME"
+        app_subdomain: "app"
     privacy_policy:
         last_updated: "CHANGE_ME"
         contact_email: "CHANGE_ME"
@@ -13,4 +17,24 @@ scaffold_core:
         site_url: "CHANGE_ME"
         jurisdiction: "CHANGE_ME"
         payment_provider: "CHANGE_ME"
+    subscription:
+        cancellation_refund_window_days: 14
+        plans:
+            - plan_id: "monthly-plan"
+              name: "Monthly"
+              description: "Full access, billed monthly"
+              price_label: "CHANGE_ME"
+              plan_map:
+                  - { provider: 'lemon_squeezy', identifier: 'CHANGE_ME' }
 
+            - plan_id: "annual-plan"
+              name: "Annual"
+              description: "Full access, billed annually"
+              price_label: "CHANGE_ME"
+              plan_map:
+                  - { provider: 'lemon_squeezy', identifier: 'CHANGE_ME' }
+
+when@test:
+    scaffold_core:
+        site:
+            contact_email: "test@example.com"

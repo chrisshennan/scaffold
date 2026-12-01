@@ -8,7 +8,7 @@
     encode gzip zstd br
 }
 
-http://scaffold.localhost {
+http://scaffold.localhost, http://app.scaffold.localhost {
     import common
 
     root * /app/public

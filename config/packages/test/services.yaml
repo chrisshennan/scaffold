@@ -1,0 +1,9 @@
+services:
+    Symfony\Contracts\HttpClient\HttpClientInterface:
+        class: Symfony\Component\HttpClient\MockHttpClient
+        arguments:
+            - !service
+                class: Symfony\Component\HttpClient\Response\MockResponse
+                arguments:
+                    - '{"data":{"attributes":{"url":"https://checkout.lemonsqueezy.com/buy/test"}}}'
+                    - { http_code: 201 }

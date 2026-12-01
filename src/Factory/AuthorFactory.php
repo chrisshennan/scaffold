@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Factory;
 
-use App\Entity\Author;
+use Scaffold\CoreBundle\Entity\Author;
 use Zenstruck\Foundry\Persistence\PersistentProxyObjectFactory;
 
 /**

@@ -9,5 +9,7 @@ class SiteConfiguration
     public function __construct(
         private(set) string $name,
         private(set) string $strapline,
-    ) {}
+        private(set) string $contactEmail,
+    ) {
+    }
 }

@@ -1,0 +1,14 @@
+Confirm your email address
+
+Hi{{ firstName ? ' ' ~ firstName }}
+
+Thank you for creating your account with {{ scaffold_core.site.name }}. Before you can continue, you need to confirm your email address by visiting the link below:
+
+{{ signedUrl }}
+
+This link will expire in {{ expiresAtMessageKey|trans(expiresAtMessageData, 'VerifyEmailBundle') }}.
+
+If you have any questions, please don't hesitate to reach out.
+
+Many thanks,
+{{ scaffold_core.site.name }}

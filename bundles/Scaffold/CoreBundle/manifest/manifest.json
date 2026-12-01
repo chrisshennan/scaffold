@@ -34,6 +34,9 @@
             },
             {
                 "src": "phpunit.xml.dist"
+            },
+            {
+                "src": "rector.php"
             }
         ]
     },
@@ -43,7 +46,6 @@
             {
                 "src": "importmap.php"
             },
-
             {
                 "src": "assets/styles/app.css"
             },
@@ -63,7 +65,7 @@
                 "src": "config/docker/php/scaffold-dev-custom.local.ini"
             },
             {
-                "src": "config/docker/php/scaffold-dev-xdebug.ini"
+                "src": "config/docker/php/scaffold-dev-xdebug.local.ini"
             },
             {
                 "src": "config/deploy/caddy/Caddyfile"
@@ -72,28 +74,60 @@
                 "src": "config/deploy/php/scaffold-custom.ini"
             },
             {
-                "src": "src/Entity/Author.php"
+                "src": "config/deploy/compose.yaml"
             },
             {
-                "src": "src/Entity/BlogContent.php"
-            },
-            {
-                "src": "src/Entity/User.php"
+                "src": "config/deploy/post-install.sh"
             },
             {
                 "src": "src/Entity/Workspace.php"
             },
             {
-                "src": "src/Repository/AuthorRepository.php"
-            },
-            {
-                "src": "src/Repository/BlogContentRepository.php"
-            },
-            {
-                "src": "src/Repository/UserRepository.php"
-            },
-            {
                 "src": "src/Repository/WorkspaceRepository.php"
+            }
+        ]
+    },
+    {
+        "group": "decisions",
+        "files": [
+            {
+                "src": "docs/decisions/README.md",
+                "overwrite": true
+            },
+            {
+                "src": "docs/decisions/project/README.md"
+            },
+            {
+                "src": "docs/decisions/scaffold/0001-workspace-is-the-tenant-and-admin-urls.md",
+                "overwrite": true
+            },
+            {
+                "src": "docs/decisions/scaffold/0002-keep-personal-tooling-out-of-committed-files.md",
+                "overwrite": true
+            },
+            {
+                "src": "docs/decisions/scaffold/0003-project-specifics-live-in-the-app-not-the-bundle.md",
+                "overwrite": true
+            },
+            {
+                "src": "docs/decisions/scaffold/0004-deploy-files-are-illustrations.md",
+                "overwrite": true
+            },
+            {
+                "src": "docs/decisions/scaffold/0005-analyse-the-shared-bundle-in-scaffold-only.md",
+                "overwrite": true
+            },
+            {
+                "src": "docs/decisions/scaffold/0006-build-on-prebuilt-php-and-caddy-images.md",
+                "overwrite": true
+            },
+            {
+                "src": "docs/decisions/scaffold/0007-no-resetdatabase-in-tests-rely-on-dama-rollback.md",
+                "overwrite": true
+            },
+            {
+                "src": "docs/decisions/scaffold/README.md",
+                "overwrite": true
             }
         ]
     }

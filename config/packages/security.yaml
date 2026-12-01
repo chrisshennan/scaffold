@@ -4,11 +4,14 @@ security:
     providers:
         app_user_provider:
             entity:
-                class: App\Entity\User
+                class: '%scaffold_core.user_class%'
                 property: email
     firewalls:
         dev:
             pattern: ^/(_(profiler|wdt)|css|images|js)/
+            security: false
+        webhook:
+            pattern: ^/webhook/
             security: false
         main:
             lazy: true
@@ -19,14 +22,20 @@ security:
                 enable_csrf: true
             logout:
                 path: app_logout
+            remember_me:
+                secret: '%kernel.secret%'
+                lifetime: 2592000 # 30 days
 
     # Easy way to control access for large sections of your site
     # Note: Only the *first* access control that matches will be used
     access_control:
         - { route: 'app_login', roles: 'PUBLIC_ACCESS' }
         - { route: 'app_logout', roles: 'PUBLIC_ACCESS' }
+        - { route: 'scaffold_my_account', roles: 'IS_AUTHENTICATED_REMEMBERED' }
+        - { route: 'scaffold_my_account_confirm_email', roles: 'IS_AUTHENTICATED_REMEMBERED' }
+        - { path: '^/webhook/', roles: 'PUBLIC_ACCESS' }
         - { path: '^/workspace/', roles: 'ROLE_WORKSPACE_ADMIN' }
-        - { path: '^/site/', roles: 'ROLE_SITE_ADMIN' }
+        - { path: '^/site-admin(/|$)', roles: 'ROLE_SITE_ADMIN' }
         - { path: '^/', roles: 'PUBLIC_ACCESS' }
 
 when@test:

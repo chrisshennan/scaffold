@@ -5,5 +5,5 @@ controllers:
     type: attribute
 
 scaffold_core_bundle:
-    resource: '@ScaffoldCoreBundle/Controller/'
+    resource: '@ScaffoldCoreBundle/src/Controller/'
     type: attribute

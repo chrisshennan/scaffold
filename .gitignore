@@ -1,7 +1,9 @@
 ###> scaffold ###
 *.dist
+!bundles/Scaffold/CoreBundle/manifest/**/*.dist
 .idea
 .editorconfig
+!bundles/Scaffold/CoreBundle/manifest/.editorconfig
 /config/*/.env
 /config/reference.php
 /config/docker/php/custom-local.ini
@@ -48,3 +50,7 @@ phpunit-junit-report.xml
 /storage/*
 !.gitkeep
 ###
+
+###> local make overrides ###
+/Makefile.local
+###< local make overrides ###

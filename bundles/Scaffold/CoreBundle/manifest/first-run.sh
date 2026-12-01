@@ -5,7 +5,7 @@ set -o pipefail
 PROJECT_DIR=${PWD}
 MANIFEST_DIR=${PROJECT_DIR}/$(dirname "$0")
 
-cp -R ${MANIFEST_DIR}/config/docker ${PROJECT_DIR}/config/docker
+cp -R ${MANIFEST_DIR}/config/docker ${PROJECT_DIR}/config
 cp ${MANIFEST_DIR}/Makefile ${PROJECT_DIR}/Makefile
 cp ${MANIFEST_DIR}/Dockerfile ${PROJECT_DIR}/Dockerfile
 cp ${MANIFEST_DIR}/compose.yaml ${PROJECT_DIR}/compose.yaml

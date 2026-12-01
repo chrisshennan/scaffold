@@ -1,7 +1,7 @@
 <div data-controller="waitlist" class="border-t-2 border-gray-200 dark:border-neutral-700 pt-6 mt-6">
     {{ form_start(form, { attr: { 'data-waitlist-target': 'form' }}) }}
         {{ form_row(form.email, {
-            label: 'Sign up for our waitlist and we\'ll let you know as soon as you can create your own Noticeboard!',
+            label: 'Sign up for our waitlist and we\'ll let you know as soon as ' ~ scaffold_core.site.name ~ ' is ready!',
             attr: { 'data-waitlist-target': 'email' }
         }) }}
 
@@ -28,7 +28,7 @@
                 </div>
                 <div>
                     <p class="font-bold">Aw dang! We've encountered an error</p>
-                    <p class="text-sm">Please try again.  If the problems persist, please reach out to <a class="underline" href="mailto:{{ scaffold_site_contact_email }}">{{ scaffold_site_contact_email }}</a></p>
+                    <p class="text-sm">Please try again.  If the problems persist, please reach out to <a class="underline" href="mailto:{{ scaffold_core.site.contactEmail }}">{{ scaffold_core.site.contactEmail }}</a></p>
                 </div>
             </div>
         </div>

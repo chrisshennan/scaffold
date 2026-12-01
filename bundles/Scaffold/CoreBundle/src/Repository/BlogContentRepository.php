@@ -4,19 +4,29 @@ declare(strict_types=1);
 
 namespace Scaffold\CoreBundle\Repository;
 
-use App\Entity\BlogContent;
 use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\Query\Parameter;
+use Doctrine\Persistence\ManagerRegistry;
+use Scaffold\CoreBundle\Entity\AbstractBlogContent;
+use Scaffold\CoreBundle\Entity\BlogContent;
 
 /**
- * @extends ServiceEntityRepository<BlogContent>
+ * @extends ServiceEntityRepository<AbstractBlogContent>
  */
-abstract class BlogContentRepository extends ServiceEntityRepository
+class BlogContentRepository extends ServiceEntityRepository
 {
     /**
-     * @return array<BlogContent>
+     * @param class-string<AbstractBlogContent> $entityClass
+     */
+    public function __construct(ManagerRegistry $registry, string $entityClass = BlogContent::class)
+    {
+        parent::__construct($registry, $entityClass);
+    }
+
+    /**
+     * @return array<AbstractBlogContent>
      */
     public function findPublished(int $offset = 0, int $limit = 100): array
     {

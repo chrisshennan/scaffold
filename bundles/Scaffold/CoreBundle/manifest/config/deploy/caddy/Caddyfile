@@ -12,7 +12,7 @@
     encode gzip zstd br
 }
 
-buildwithscaffold.com {
+example.com {
     import common
 
     root * /app/public
@@ -26,8 +26,8 @@ buildwithscaffold.com {
     try_files {path} {path}/ /index.php{query}
 }
 
-www.buildwithscaffold.com {
+www.example.com {
     import common
 
-    redir https://buildwithscaffold.com{uri} 301
+    redir https://example.com{uri} 301
 }

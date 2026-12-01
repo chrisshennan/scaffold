@@ -1,0 +1,14 @@
+Your subscription has been cancelled
+
+Hi{{ firstName ? ' ' ~ firstName }}
+
+We've cancelled your {{ planName }} subscription with {{ scaffold_core.site.name }}, as requested.
+
+You'll keep full access {% if expiresAt %}until {{ expiresAt|date('d M Y') }}{% else %}until the end of your current paid period{% endif %}, after which your subscription will end.
+
+If you change your mind, you're welcome to subscribe again once your current period ends.
+
+If you have any questions, please don't hesitate to reach out.
+
+Many thanks,
+{{ scaffold_core.site.name }}

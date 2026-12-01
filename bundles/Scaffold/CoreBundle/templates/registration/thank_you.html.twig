@@ -1,0 +1,19 @@
+{% extends 'baseLogin.html.twig' %}
+
+{% block title %}Registration complete{% endblock %}
+
+{% block body %}
+    <div class="bg-card border border-card-line rounded-xl shadow-2xs">
+        <div class="p-4 sm:p-7 text-center">
+            <h3 class="block text-2xl font-bold text-foreground">Thank you for registering!</h3>
+            <p class="mt-4 text-sm text-muted-foreground-2">
+                Please check your inbox (and spam folder) for a verification email.
+            </p>
+            {% if expires_in %}
+                <p class="mt-2 text-sm text-muted-foreground-2">
+                    The confirmation link expires in {{ expires_in }}.
+                </p>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

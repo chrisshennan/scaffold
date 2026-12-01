@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Scaffold\CoreBundle\Form\Blog;
 
 use Override;
-use Scaffold\CoreBundle\Entity\BlogContent;
+use Scaffold\CoreBundle\Entity\AbstractBlogContent;
 use Scaffold\CoreBundle\Form\Core\MarkdownTextAreaType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -13,6 +13,13 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 
 class BlogContentType extends AbstractType
 {
+    /**
+     * @param class-string<AbstractBlogContent> $blogContentClass
+     */
+    public function __construct(private readonly string $blogContentClass)
+    {
+    }
+
     #[Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
@@ -39,7 +46,7 @@ class BlogContentType extends AbstractType
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
-            'data_class' => BlogContent::class,
+            'data_class' => $this->blogContentClass,
         ]);
     }
 }

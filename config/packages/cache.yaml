@@ -17,3 +17,12 @@ framework:
         # Namespaced pools use the above "app" backend by default
         #pools:
             #my.dedicated.cache: null
+
+        pools:
+            # Backs Symfony Scheduler's stateful() state (e.g. WebhookMonitorSchedule),
+            # so scheduled tasks survive container redeploys without needing Redis yet.
+            # TODO: migrate to Redis once it's available on the hosting infra - a DB-backed
+            # cache adds load to MySQL on every scheduler tick.
+            scheduler.state_cache:
+                adapter: cache.adapter.doctrine_dbal
+                provider: doctrine.dbal.default_connection

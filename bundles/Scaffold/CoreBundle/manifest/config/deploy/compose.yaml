@@ -1,0 +1,45 @@
+# ILLUSTRATION: production compose file used by the example deploy job (.gitlab-ci.yml).
+# Copy and adapt for your project; see https://buildwithscaffold.com/docs for the deployment guide.
+name: ${APP_NAME}_prod
+
+services:
+  caddy:
+    restart: unless-stopped
+    image: ${CI_REGISTRY_IMAGE}:caddy-${APP_RELEASE:-latest}
+    ports:
+      - 80:80
+      - 443:443
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+      - app_public_storage:/app/public/uploads
+
+  php:
+    restart: unless-stopped
+    image: ${CI_REGISTRY_IMAGE}:app-${APP_RELEASE:-latest}
+    environment:
+      APP_ENV: prod
+      APP_RELEASE: ${APP_RELEASE:-latest}
+    volumes:
+      - app_public_storage:/app/public/uploads
+      - app_private_storage:/app/storage
+      # Production secrets/overrides: create this file on the server (it is not part of the image)
+      - ./.env.prod:/app/.env.prod
+
+  # Runs scheduled tasks (e.g. the webhook queue monitor)
+  php-scheduler:
+    extends:
+      service: php
+    command: "./bin/console messenger:consume -v --time-limit=3600 scheduler_webhook_monitor"
+
+  # Processes queued Lemon Squeezy webhooks
+  php-messenger:
+    extends:
+      service: php
+    command: "./bin/console messenger:consume -v --time-limit=3600 --limit=100 webhook"
+
+volumes:
+  caddy_data:
+  caddy_config:
+  app_public_storage:
+  app_private_storage:

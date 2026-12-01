@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Scaffold\CoreBundle\DTO\Config;
 
-use DateTimeImmutable;
-
 class TermsAndConditionsConfiguration
 {
     public function __construct(
@@ -14,5 +12,6 @@ class TermsAndConditionsConfiguration
         private(set) string $siteUrl,
         private(set) string $jurisdiction,
         private(set) string $paymentProvider,
-    ) {}
+    ) {
+    }
 }

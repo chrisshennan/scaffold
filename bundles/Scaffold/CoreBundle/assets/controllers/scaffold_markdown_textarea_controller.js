@@ -4,8 +4,8 @@ import 'preline';
 export default class extends Controller {
     static targets = ["content", "loader", "previewPanel"];
     static values = {
-        uploadUrl: '/site/markdown-textarea/image/upload',
-        previewUrl: '/site/markdown-textarea/preview'
+        uploadUrl: '/site-admin/markdown-textarea/image/upload',
+        previewUrl: '/site-admin/markdown-textarea/preview'
     }
 
     connect() {

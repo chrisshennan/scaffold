@@ -4,30 +4,34 @@ declare(strict_types=1);
 
 namespace Scaffold\CoreBundle\DataFixtures;
 
-use App\Entity\User;
-use App\Entity\Workspace;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Common\DataFixtures\DependentFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
+use Scaffold\CoreBundle\Entity\User;
+use Scaffold\CoreBundle\Factory\WorkspaceFactory;
 
 class WorkspaceFixtures extends Fixture implements DependentFixtureInterface, FixtureGroupInterface
 {
+    public function __construct(private readonly WorkspaceFactory $workspaceFactory)
+    {
+    }
+
     public function load(ObjectManager $manager): void
     {
-        // Only load the fixtures if we're using the Workspace logic
-        if (class_exists(Workspace::class) === false) {
-            return;
-        }
-
         for ($i = 1; $i <= 2; ++$i) {
-            $workspace = new Workspace();
-            $workspace->setName('Workspace '.$i);
-            $workspace->addUser($this->getReference('user_'.$i, User::class));
+            $user = $this->getReference('scaffold_user_'.$i, User::class);
+
+            $workspace = $this->workspaceFactory->create();
+            $workspace->setName($user->getFirstName().' '.$user->getSurname().'\'s Workspace');
+
+            if (method_exists($workspace, 'addUser')) {
+                $workspace->addUser($user);
+            }
 
             $manager->persist($workspace);
 
-            $this->addReference('workspace_'.$i, $workspace);
+            $this->addReference('scaffold_workspace_'.$i, $workspace);
         }
 
         $manager->flush();

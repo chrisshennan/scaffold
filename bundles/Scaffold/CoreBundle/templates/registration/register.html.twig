@@ -1,0 +1,114 @@
+{% extends 'baseLogin.html.twig' %}
+
+{% block title %}Log in!{% endblock %}
+
+{% block body %}
+    {{ form_start(registrationForm) }}
+    <div class="bg-card border border-card-line rounded-xl shadow-2xs">
+        <!-- Sign In -->
+        <div class="p-4 sm:p-7">
+            <div class="text-center">
+                <h3 id="hs-modal-signin-label" class="block text-2xl font-bold text-foreground">Sign up</h3>
+                <p class="mt-2 text-sm text-muted-foreground-2">
+                    Already have an account?
+                    <a class="text-primary decoration-2 hover:underline focus:outline-hidden focus:underline font-medium" href="{{ path('app_login') }}">
+                        Sign in here
+                    </a>
+                </p>
+            </div>
+
+            <hr class="my-5"/>
+            <!-- Form -->
+            <div class="grid gap-y-4">
+                {{ form_errors(registrationForm) }}
+
+                <div aria-hidden="true" style="position: absolute; left: -9999px; top: -9999px;">
+                    {{ form_widget(registrationForm.website) }}
+                </div>
+                {{ form_widget(registrationForm.formToken) }}
+
+                <!-- Form Group -->
+                <div>
+                    {{ form_label(registrationForm.email, 'Email address', {
+                        label_attr: {
+                            class: 'block text-sm mb-2 text-foreground'
+                        }
+                    }) }}
+                    <div class="relative">
+                        {{ form_widget(registrationForm.email, {
+                            attr: {
+                                class: 'py-2.5 sm:py-3 px-4 block w-full bg-layer border-layer-line rounded-lg sm:text-sm text-foreground placeholder:text-muted-foreground-1 focus:border-primary-focus focus:ring-primary-focus disabled:opacity-50 disabled:pointer-events-none',
+                                'aria-describedby': 'registration_email_error'
+                            }
+                        }) }}
+                        <div class="{{ registrationForm.email.vars.errors|length ? '' : 'hidden ' }}absolute inset-y-0 inset-e-0 pointer-events-none pe-3">
+                            <svg class="size-5 text-red-500" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                                <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div id="registration_email_error" class="text-xs text-red-600 mt-2">
+                        {{ form_errors(registrationForm.email) }}
+                    </div>
+                </div>
+                <!-- End Form Group -->
+
+                <!-- Form Group -->
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        {{ form_label(registrationForm.plainPassword, 'Password', {
+                            label_attr: {
+                                class: 'block text-sm mb-2 text-foreground'
+                            }
+                        }) }}
+                    </div>
+                    <div class="relative">
+                        {{ form_widget(registrationForm.plainPassword, {
+                            attr: {
+                                class: 'py-2.5 sm:py-3 px-4 block w-full bg-layer border-layer-line rounded-lg sm:text-sm text-foreground placeholder:text-muted-foreground-1 focus:border-primary-focus focus:ring-primary-focus disabled:opacity-50 disabled:pointer-events-none',
+                                'aria-describedby': 'registration_plain_password_error'
+                            }
+                        }) }}
+                        <div class="{{ registrationForm.plainPassword.vars.errors|length ? '' : 'hidden ' }}absolute inset-y-0 inset-e-0 pointer-events-none pe-3">
+                            <svg class="size-5 text-red-500" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                                <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div id="registration_plain_password_error" class="text-xs text-red-600 mt-2">
+                        {{ form_errors(registrationForm.plainPassword) }}
+                    </div>
+                </div>
+                <!-- End Form Group -->
+
+                <!-- Checkbox -->
+                <div>
+                    <div class="flex items-center">
+                        {{ form_widget(registrationForm.agreeTerms, {
+                            attr: {
+                                class: 'shrink-0 !size-4 !w-4 !h-4 !p-0 bg-transparent border-line-3 rounded-sm shadow-2xs text-primary focus:ring-0 focus:ring-offset-0 checked:bg-primary-checked checked:border-primary-checked disabled:opacity-50 disabled:pointer-events-none',
+                                'aria-describedby': 'registration_agree_terms_error'
+                            }
+                        }) }}
+                        {{ form_label(registrationForm.agreeTerms, 'I accept the Terms and Conditions', {
+                            label_attr: {
+                                class: 'ms-3 text-sm text-foreground'
+                            }
+                        }) }}
+                    </div>
+                    <div id="registration_agree_terms_error" class="text-xs text-red-600 mt-2">
+                        {{ form_errors(registrationForm.agreeTerms) }}
+                    </div>
+                </div>
+                <!-- End Checkbox -->
+
+                <button type="submit" class="w-full py-3 px-4 inline-flex justify-center items-center gap-x-2 text-sm font-medium rounded-lg bg-primary border border-primary-line text-primary-foreground hover:bg-primary-hover focus:outline-hidden focus:bg-primary-focus disabled:opacity-50 disabled:pointer-events-none">Sign up</button>
+            </div>
+            <!-- End Form -->
+        </div>
+        <!-- End Sign In -->
+
+    </div>
+
+    {{ form_end(registrationForm) }}
+{% endblock %}

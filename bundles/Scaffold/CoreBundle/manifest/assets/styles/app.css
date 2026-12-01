@@ -1,5 +1,71 @@
 @import "tailwindcss";
 
+@theme {
+    --color-primary: #2563eb;
+    --color-primary-hover: #1d4ed8;
+    --color-primary-focus: #1d4ed8;
+    --color-primary-line: #2563eb;
+    --color-primary-checked: #2563eb;
+    --color-primary-foreground: #ffffff;
+
+    --color-secondary: #64748b;
+    --color-secondary-hover: #475569;
+    --color-secondary-focus: #475569;
+    --color-secondary-line: #64748b;
+    --color-secondary-foreground: #ffffff;
+
+    --color-foreground: #1f2937;
+    --color-muted-foreground: #6b7280;
+    --color-muted-foreground-1: #9ca3af;
+    --color-muted-foreground-2: #4b5563;
+
+    --color-card: #ffffff;
+    --color-card-line: #e5e7eb;
+
+    --color-layer: #ffffff;
+    --color-layer-hover: #f9fafb;
+    --color-layer-focus: #f9fafb;
+    --color-layer-line: #e5e7eb;
+    --color-layer-foreground: #1f2937;
+
+    --color-line-2: #e5e7eb;
+    --color-line-3: #d1d5db;
+}
+
+@layer base {
+    .dark {
+        --color-primary: #3b82f6;
+        --color-primary-hover: #2563eb;
+        --color-primary-focus: #60a5fa;
+        --color-primary-line: #3b82f6;
+        --color-primary-checked: #3b82f6;
+        --color-primary-foreground: #ffffff;
+
+        --color-secondary: #94a3b8;
+        --color-secondary-hover: #cbd5e1;
+        --color-secondary-focus: #cbd5e1;
+        --color-secondary-line: #475569;
+        --color-secondary-foreground: #0f172a;
+
+        --color-foreground: #e5e7eb;
+        --color-muted-foreground: #9ca3af;
+        --color-muted-foreground-1: #6b7280;
+        --color-muted-foreground-2: #d1d5db;
+
+        --color-card: #171717;
+        --color-card-line: #404040;
+
+        --color-layer: #262626;
+        --color-layer-hover: #404040;
+        --color-layer-focus: #404040;
+        --color-layer-line: #525252;
+        --color-layer-foreground: #e5e7eb;
+
+        --color-line-2: #525252;
+        --color-line-3: #737373;
+    }
+}
+
 /* --- 1. PLUGINS --- */
 
 /* Native in v4: 'aspect-ratio' plugin is removed (it's built-in now!) */

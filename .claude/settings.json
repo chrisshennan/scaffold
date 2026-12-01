@@ -1,0 +1,29 @@
+{
+    "model": "sonnet",
+    "availableModels": [
+        "opusplan",
+        "sonnet",
+        "haiku"
+    ],
+    "effortLevel": "medium",
+    "permissions": {
+        "disableBypassPermissionsMode": "disable",
+        "deny": [
+            "Read(/config/secrets/**)",
+            "Read(/data/**)",
+            "Read(/var/cache/**)",
+            "Read(/var/log/**)",
+            "Read(/vendor/**)",
+            "Read(**/.git)",
+            "Read(**/.env)",
+            "Read(**/.env.*)",
+            "Read(**/.cache/**)",
+            "Read(**/*.pem)",
+            "Read(**/*.key)",
+            "Read(**/*.p12)",
+            "Bash(rm -rf:*)",
+            "Bash(curl:*)",
+            "Bash(wget:*)"
+        ]
+    }
+}

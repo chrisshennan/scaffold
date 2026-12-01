@@ -5,9 +5,14 @@ declare(strict_types=1);
 namespace Scaffold\CoreBundle\DependencyInjection;
 
 use Scaffold\CoreBundle\Context\SiteContext;
+use Scaffold\CoreBundle\DTO\Config\HostConfiguration;
 use Scaffold\CoreBundle\DTO\Config\PrivacyPolicyConfiguration;
 use Scaffold\CoreBundle\DTO\Config\SiteConfiguration;
 use Scaffold\CoreBundle\DTO\Config\TermsAndConditionsConfiguration;
+use Scaffold\CoreBundle\Entity\AbstractAuthor;
+use Scaffold\CoreBundle\Entity\AbstractBlogContent;
+use Scaffold\CoreBundle\Entity\AbstractUser;
+use Scaffold\CoreBundle\Entity\AbstractWorkspace;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\Extension;
@@ -18,10 +23,36 @@ final class ScaffoldCoreExtension extends Extension implements PrependExtensionI
 {
     /**
      * This method is called before any bundle configuration is loaded.
-     * We use it to tell Twig: "Hey, I have templates in this folder!"
+     * We use it to tell Twig: "Hey, I have templates in this folder!".
      */
     public function prepend(ContainerBuilder $container): void
     {
+        $configuration = new Configuration();
+        $config = $this->processConfiguration($configuration, $container->getExtensionConfig($this->getAlias()));
+
+        $container->setParameter('scaffold_core.user_class', $config['user_class']);
+        $container->setParameter('scaffold_core.workspace_class', $config['workspace_class']);
+        $container->setParameter('scaffold_core.author_class', $config['author_class']);
+        $container->setParameter('scaffold_core.blog_content_class', $config['blog_content_class']);
+        $container->setParameter('scaffold_core.subscription_plans', $config['subscription']['plans'] ?? []);
+        $container->setParameter('scaffold_core.subscription_cancellation_refund_window_days', $config['subscription']['cancellation_refund_window_days'] ?? 14);
+        $container->setParameter('scaffold_core.monitoring.ping_urls', $config['monitoring']['ping_urls'] ?? []);
+        $container->setParameter('scaffold_core.brochure_host', $config['site']['domain']);
+        $container->setParameter('scaffold_core.app_host', $config['site']['app_subdomain'].'.'.$config['site']['domain']);
+
+        if ($container->hasExtension('doctrine')) {
+            $container->prependExtensionConfig('doctrine', [
+                'orm' => [
+                    'resolve_target_entities' => [
+                        AbstractUser::class => $config['user_class'],
+                        AbstractWorkspace::class => $config['workspace_class'],
+                        AbstractAuthor::class => $config['author_class'],
+                        AbstractBlogContent::class => $config['blog_content_class'],
+                    ],
+                ],
+            ]);
+        }
+
         // If Twig isn't installed in the app, do nothing
         if (!$container->hasExtension('twig')) {
             return;
@@ -30,10 +61,7 @@ final class ScaffoldCoreExtension extends Extension implements PrependExtensionI
         // 1. Register the templates folder
         $container->prependExtensionConfig('twig', [
             'globals' => [
-                'scaffold_core' => '@' . SiteContext::class,
-            ],
-            'paths' => [
-                __DIR__ . '/../../templates' => 'ScaffoldCore',
+                'scaffold_core' => '@'.SiteContext::class,
             ],
         ]);
 
@@ -44,7 +72,7 @@ final class ScaffoldCoreExtension extends Extension implements PrependExtensionI
                     'paths' => [
                         // Logic: Map the 'assets' folder to the 'scaffold-core' namespace
                         // result: assets/scaffold.js -> available as 'scaffold-core/scaffold.js'
-                        __DIR__ . '/../../assets' => 'scaffold-core',
+                        __DIR__.'/../../assets' => 'scaffold-core',
                     ],
                 ],
             ]);
@@ -58,13 +86,24 @@ final class ScaffoldCoreExtension extends Extension implements PrependExtensionI
         $config = $this->processConfiguration($configuration, $configs);
 
         // 2. Load Services (Commands, etc)
-        $loader = new YamlFileLoader($container, new FileLocator(__DIR__ . '/../../config'));
+        $loader = new YamlFileLoader($container, new FileLocator(__DIR__.'/../../config'));
         $loader->load('services.yaml');
+
+        $container->setParameter('scaffold_core.user_class', $config['user_class']);
+        $container->setParameter('scaffold_core.workspace_class', $config['workspace_class']);
+        $container->setParameter('scaffold_core.author_class', $config['author_class']);
+        $container->setParameter('scaffold_core.blog_content_class', $config['blog_content_class']);
+        $container->setParameter('scaffold_core.subscription_plans', $config['subscription']['plans'] ?? []);
+        $container->setParameter('scaffold_core.subscription_cancellation_refund_window_days', $config['subscription']['cancellation_refund_window_days'] ?? 14);
+        $container->setParameter('scaffold_core.monitoring.ping_urls', $config['monitoring']['ping_urls'] ?? []);
+        $container->setParameter('scaffold_core.brochure_host', $config['site']['domain']);
+        $container->setParameter('scaffold_core.app_host', $config['site']['app_subdomain'].'.'.$config['site']['domain']);
 
         $container->register(SiteConfiguration::class, SiteConfiguration::class)
             ->setArguments([
                 '$name' => $config['site']['name'],
                 '$strapline' => $config['site']['strapline'],
+                '$contactEmail' => $config['site']['contact_email'],
             ]);
 
         $container->register(PrivacyPolicyConfiguration::class, PrivacyPolicyConfiguration::class)
@@ -81,6 +120,12 @@ final class ScaffoldCoreExtension extends Extension implements PrependExtensionI
                 '$siteUrl' => $config['terms_and_conditions']['site_url'],
                 '$jurisdiction' => $config['terms_and_conditions']['jurisdiction'],
                 '$paymentProvider' => $config['terms_and_conditions']['payment_provider'],
+            ]);
+
+        $container->register(HostConfiguration::class, HostConfiguration::class)
+            ->setArguments([
+                '$brochureHost' => $config['site']['domain'],
+                '$appHost' => $config['site']['app_subdomain'].'.'.$config['site']['domain'],
             ]);
     }
 }

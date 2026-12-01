@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Choose a Plan{% endblock %}
+
+{% block body %}
+    <div class="flex flex-col items-center justify-center px-4 py-12">
+        {% for message in app.flashes('warning') %}
+            <div class="w-full max-w-4xl mb-6 rounded-lg border border-yellow-300 bg-yellow-50 px-4 py-3 text-yellow-800 text-sm">
+                {{ message }}
+            </div>
+        {% endfor %}
+        <h1 class="text-3xl font-bold mb-2 text-foreground">Choose a Plan</h1>
+        <p class="text-muted-foreground mb-10">Get started by selecting a plan below.</p>
+
+        <div class="flex flex-wrap justify-center gap-6 w-full max-w-4xl">
+            {% for plan in plans %}
+                <div class="bg-layer border border-border rounded-2xl p-8 flex flex-col items-center text-center w-full max-w-xs shadow-sm">
+                    <h2 class="text-xl font-semibold text-foreground mb-2">{{ plan.name }}</h2>
+                    {% if plan.description %}
+                        <p class="text-muted-foreground text-sm mb-4">{{ plan.description }}</p>
+                    {% endif %}
+                    <p class="text-3xl font-bold text-foreground mb-6">{{ plan.price_label }}</p>
+                    <form method="post" action="{{ path('app_subscribe_checkout', { workspace: workspace.id, planId: plan.plan_id }) }}" data-turbo="false">
+                        <button type="submit"
+                                class="bg-primary text-primary-foreground font-semibold px-6 py-3 rounded-lg hover:opacity-90 transition-opacity w-full">
+                            Get started
+                        </button>
+                    </form>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+{% endblock %}

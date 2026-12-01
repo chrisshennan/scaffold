@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Repository;
 
-use App\Entity\BlogContent;
 use App\Factory\AuthorFactory;
 use App\Factory\BlogContentFactory;
-use App\Repository\BlogContentRepository;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Scaffold\CoreBundle\Entity\BlogContent;
+use Scaffold\CoreBundle\Repository\BlogContentRepository;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Zenstruck\Foundry\Test\Factories;
 

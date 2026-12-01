@@ -4,16 +4,17 @@ declare(strict_types=1);
 
 namespace Scaffold\CoreBundle\Controller\Site\Admin;
 
-use App\Entity\Author;
-use App\Repository\AuthorRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Scaffold\CoreBundle\Entity\AbstractAuthor;
+use Scaffold\CoreBundle\Factory\AuthorFactory;
 use Scaffold\CoreBundle\Form\Author\AuthorType;
+use Scaffold\CoreBundle\Repository\AuthorRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
-#[Route('/site/admin/author')]
+#[Route('/site-admin/author')]
 class AuthorController extends AbstractController
 {
     #[Route('/', 'app_site_admin_author_index', methods: ['GET'])]
@@ -25,9 +26,9 @@ class AuthorController extends AbstractController
     }
 
     #[Route('/new', 'app_site_admin_author_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $entityManager): Response
+    public function new(Request $request, EntityManagerInterface $entityManager, AuthorFactory $authorFactory): Response
     {
-        $author = new Author();
+        $author = $authorFactory->create();
         $form = $this->createForm(AuthorType::class, $author);
         $form->handleRequest($request);
 
@@ -45,7 +46,7 @@ class AuthorController extends AbstractController
     }
 
     #[Route('/{author}/edit', 'app_site_admin_author_edit', methods: ['GET', 'POST'])]
-    public function edit(Request $request, Author $author, EntityManagerInterface $entityManager): Response
+    public function edit(Request $request, AbstractAuthor $author, EntityManagerInterface $entityManager): Response
     {
         $form = $this->createForm(AuthorType::class, $author);
         $form->handleRequest($request);
@@ -63,7 +64,7 @@ class AuthorController extends AbstractController
     }
 
     #[Route('/{author}', 'app_site_admin_author_delete', methods: ['POST'])]
-    public function delete(Request $request, Author $author, EntityManagerInterface $entityManager): Response
+    public function delete(Request $request, AbstractAuthor $author, EntityManagerInterface $entityManager): Response
     {
         if ($this->isCsrfTokenValid('delete'.$author->getId(), $request->request->get('_token'))) {
             $entityManager->remove($author);

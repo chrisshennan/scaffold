@@ -4,23 +4,20 @@ declare(strict_types=1);
 
 namespace Scaffold\CoreBundle\DataFixtures;
 
-use App\Entity\Author;
-use App\Entity\BlogContent;
-use DateTimeImmutable;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Persistence\ObjectManager;
+use Scaffold\CoreBundle\Factory\AuthorFactory;
 
 class AuthorFixtures extends Fixture implements FixtureGroupInterface
 {
+    public function __construct(private readonly AuthorFactory $authorFactory)
+    {
+    }
+
     public function load(ObjectManager $manager): void
     {
-        // Only load the fixtures if we're using the Blog logic
-        if (class_exists(Author::class) === false) {
-            return;
-        }
-
-        $author = new Author();
+        $author = $this->authorFactory->create();
         $author
             ->setName('Build With Scaffold')
             ->setEmail('scaffold@email.address')

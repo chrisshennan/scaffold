@@ -13,7 +13,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Uid\UuidV7;
 
-#[Route('/site/markdown-textarea')]
+#[Route('/site-admin/markdown-textarea')]
 class MarkdownTextareaController extends AbstractController
 {
     #[Route('/image/upload', 'app_site_markdown_textrea_image_upload', methods: ['POST'])]

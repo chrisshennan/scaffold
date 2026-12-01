@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Scaffold\CoreBundle\Controller\Site;
 
-use App\Entity\BlogContent;
-use App\Repository\BlogContentRepository;
+use Scaffold\CoreBundle\Entity\AbstractBlogContent;
+use Scaffold\CoreBundle\Repository\BlogContentRepository;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -26,7 +26,7 @@ class BlogContentController extends AbstractController
     #[Route('/blog/{post}', name: 'scaffold_core_site_blogcontent_show', methods: ['GET'])]
     public function show(
         #[MapEntity(mapping: ['post' => 'slug'])]
-        BlogContent $post,
+        AbstractBlogContent $post,
     ): Response {
         if ($post->isPublished() === false) {
             throw $this->createNotFoundException('Blog post not found');

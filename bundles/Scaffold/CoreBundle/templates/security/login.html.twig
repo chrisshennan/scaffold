@@ -7,13 +7,16 @@
 
         <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
 
+        {% if error %}
+            <div class="bg-red-100 border border-red-200 text-sm text-red-800 rounded-lg p-4 dark:bg-red-500/20 dark:border-red-900 dark:text-red-400 text-center" role="alert" tabindex="-1" aria-labelledby="hs-soft-color-danger-label">
+                <span id="hs-soft-color-danger-label" class="font-bold">Error:</span> {{ error.messageKey|trans(error.messageData, 'security') }}
+            </div>
+        {% endif %}
+
         <div class="mt-7 bg-white border border-gray-200 rounded-xl shadow-2xs dark:bg-neutral-900 dark:border-neutral-700">
             <div class="p-4 sm:p-7">
                 <div class="text-center">
                     <h1 class="block text-2xl font-bold text-gray-800 dark:text-white">Admin Login</h1>
-                    {% if error %}
-                        <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
-                    {% endif %}
                 </div>
 
                 <div class="mt-5">

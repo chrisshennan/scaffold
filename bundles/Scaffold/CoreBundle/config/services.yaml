@@ -17,3 +17,35 @@ services:
   Scaffold\CoreBundle\Controller\:
       resource: '../src/Controller'
       tags: ['controller.service_arguments']
+
+  Scaffold\CoreBundle\Factory\UserFactory:
+      arguments:
+          $userClass: '%scaffold_core.user_class%'
+
+  Scaffold\CoreBundle\Factory\WorkspaceFactory:
+      arguments:
+          $workspaceClass: '%scaffold_core.workspace_class%'
+
+  Scaffold\CoreBundle\Factory\AuthorFactory:
+      arguments:
+          $authorClass: '%scaffold_core.author_class%'
+
+  Scaffold\CoreBundle\Factory\BlogContentFactory:
+      arguments:
+          $blogContentClass: '%scaffold_core.blog_content_class%'
+
+  Scaffold\CoreBundle\Form\Author\AuthorType:
+      arguments:
+          $authorClass: '%scaffold_core.author_class%'
+
+  Scaffold\CoreBundle\Form\Blog\BlogContentType:
+      arguments:
+          $blogContentClass: '%scaffold_core.blog_content_class%'
+
+  Scaffold\CoreBundle\Form\User\RegistrationFormType:
+      arguments:
+          $userClass: '%scaffold_core.user_class%'
+
+  Scaffold\CoreBundle\Form\User\MyAccountFormType:
+      arguments:
+          $userClass: '%scaffold_core.user_class%'

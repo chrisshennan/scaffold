@@ -1,0 +1,14 @@
+{% extends '@ScaffoldCore/emails/base.html.twig' %}
+
+{% block title %}Your subscription has been cancelled{% endblock %}
+
+{% block preheader %}Your subscription has been cancelled and you've been refunded in full.{% endblock %}
+
+{% block content %}
+    <p style="margin: 0 0 16px;">Hi{{ firstName ? ' ' ~ firstName }} &#128075;</p>
+    <p style="margin: 0 0 16px;">We've cancelled your <strong>{{ planName }}</strong> subscription with {{ scaffold_core.site.name }}, as requested.</p>
+    <p style="margin: 0 0 16px;">As this was within our money-back guarantee period, you've been refunded in full. Your access has ended immediately.</p>
+    <p style="margin: 0 0 16px;">If you change your mind, you're welcome to subscribe again at any time.</p>
+    <p style="margin: 0 0 16px;">If you have any questions, please don't hesitate to reach out.</p>
+    <p style="margin: 24px 0 0;">Many thanks,<br>{{ scaffold_core.site.name }}</p>
+{% endblock %}

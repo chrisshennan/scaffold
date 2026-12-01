@@ -23,8 +23,7 @@ class ScaffoldAssetManager extends Command
         OutputInterface $output,
         #[Option(name: 'force', shortcut: 'f')]
         bool $forceOverwrite = false,
-    ): int
-    {
+    ): int {
         $this->manifestManager->sync($output, $forceOverwrite);
 
         return Command::SUCCESS;

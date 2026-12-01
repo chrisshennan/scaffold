@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Scaffold\CoreBundle\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
-use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Uid\UuidV7;
 
 #[ORM\MappedSuperclass]
@@ -26,7 +25,7 @@ abstract class Content
 
     public function __construct()
     {
-        $this->id = Uuid::v7();
+        $this->id = new UuidV7();
     }
 
     public function getId(): UuidV7

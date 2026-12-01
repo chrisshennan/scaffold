@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace Scaffold\CoreBundle\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
+use Gedmo\Timestampable\Traits\TimestampableEntity;
 use Scaffold\CoreBundle\Repository\WaitlistEntryRepository;
-use Scaffold\CoreBundle\Traits\TimestampableTrait;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Uid\UuidV7;
 
 #[ORM\Entity(repositoryClass: WaitlistEntryRepository::class)]
 class WaitlistEntry
 {
-    use TimestampableTrait;
+    use TimestampableEntity;
 
     #[ORM\Id]
     #[ORM\Column(type: 'uuid', unique: true)]
@@ -30,7 +30,7 @@ class WaitlistEntry
         $this->id = new UuidV7();
     }
 
-    public function getId(): ?Uuid
+    public function getId(): Uuid
     {
         return $this->id;
     }
