@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Scaffold\CoreBundle\Service\Ping;
 
-use Symfony\Component\DependencyInjection\Attribute\TaggedIterator;
+use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 
 class PingServiceFactory
 {
     /** @param iterable<PingServiceInterface> $services */
     public function __construct(
-        #[TaggedIterator('scaffold.ping_service')]
+        #[AutowireIterator('scaffold.ping_service')]
         private readonly iterable $services,
     ) {
     }
