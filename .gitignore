@@ -54,3 +54,7 @@ phpunit-junit-report.xml
 ###> local make overrides ###
 /Makefile.local
 ###< local make overrides ###
+
+###> symfony/flex ###
+/config/schema.json
+###< symfony/flex ###
