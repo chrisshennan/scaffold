@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Factory;
 
 use App\Entity\Workspace;
-use Zenstruck\Foundry\Persistence\PersistentProxyObjectFactory;
+use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
 
 /**
- * @extends PersistentProxyObjectFactory<Workspace>
+ * @extends PersistentObjectFactory<Workspace>
  */
-final class WorkspaceFactory extends PersistentProxyObjectFactory
+final class WorkspaceFactory extends PersistentObjectFactory
 {
     public static function class(): string
     {

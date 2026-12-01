@@ -123,10 +123,12 @@ abstract class AbstractUser implements UserInterface, PasswordAuthenticatedUserI
         return $this;
     }
 
-    #[Override]
+    /**
+     * No-op. Removed from UserInterface in Symfony 8, so there is no #[Override];
+     * kept so the class still satisfies the interface on Symfony 7.
+     */
     public function eraseCredentials(): void
     {
-        // TODO: Implement eraseCredentials() method.
     }
 
     #[Override]

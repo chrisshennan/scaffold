@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Factory;
 
 use Scaffold\CoreBundle\Entity\BlogContent;
-use Zenstruck\Foundry\Persistence\PersistentProxyObjectFactory;
+use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
 
 /**
- * @extends PersistentProxyObjectFactory<BlogContent>
+ * @extends PersistentObjectFactory<BlogContent>
  */
-final class BlogContentFactory extends PersistentProxyObjectFactory
+final class BlogContentFactory extends PersistentObjectFactory
 {
     public static function class(): string
     {
