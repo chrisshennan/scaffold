@@ -28,7 +28,7 @@ return [
         'path' => 'scaffold-core/scaffold.js',
     ],
     '@hotwired/turbo' => [
-        'version' => '8.0.13',
+        'version' => '8.0.23',
     ],
     'preline' => [
         'version' => '3.2.2',
