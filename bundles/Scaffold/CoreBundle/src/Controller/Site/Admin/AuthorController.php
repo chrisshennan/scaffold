@@ -66,7 +66,7 @@ class AuthorController extends AbstractController
     #[Route('/{author}', 'app_site_admin_author_delete', methods: ['POST'])]
     public function delete(Request $request, AbstractAuthor $author, EntityManagerInterface $entityManager): Response
     {
-        if ($this->isCsrfTokenValid('delete'.$author->getId(), $request->request->get('_token'))) {
+        if ($this->isCsrfTokenValid('delete'.$author->getId(), $request->getPayload()->getString('_token'))) {
             $entityManager->remove($author);
             $entityManager->flush();
         }
