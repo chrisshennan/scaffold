@@ -1,19 +1,19 @@
 {% use 'tailwind_2_layout.html.twig' %}
 
 {%- block form_row -%}
-    {%- set row_attr = row_attr|merge({ class: row_attr.class|default(row_class|default('space-y-2')) }) -%}
+    {%- set row_attr = row_attr|merge({ class: row_attr.class|default(row_class|default('space-y-1.5')) }) -%}
     {{- parent() -}}
 {%- endblock form_row -%}
 
 {%- block form_label -%}
-    {%- set label_attr = label_attr|merge({ class: label_attr.class|default('inline-block font-medium text-gray-800 mt-2.5 dark:text-neutral-200') }) -%}
+    {%- set label_attr = label_attr|merge({ class: label_attr.class|default('block text-sm font-medium text-gray-900 dark:text-neutral-200') }) -%}
     {{- parent() -}}
 {%- endblock form_label -%}
 
 {%- block widget_attributes -%}
-    {%- set default_classes = 'py-2 px-3 pe-11 block w-full border-gray-200 shadow-sm rounded-lg focus:border-blue-500 focus:ring-blue-500 disabled:opacity-50 disabled:pointer-events-none dark:bg-neutral-900 dark:border-neutral-700 dark:text-neutral-400 dark:placeholder-neutral-500 dark:focus:ring-neutral-600' -%}
+    {%- set default_classes = 'block w-full rounded-lg border-0 bg-white px-3.5 py-2.5 text-sm text-gray-900 shadow-xs ring-1 ring-inset ring-gray-900/10 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-brand-600 disabled:pointer-events-none disabled:opacity-50 dark:bg-white/5 dark:text-white dark:ring-white/10 dark:placeholder:text-neutral-500 dark:focus:ring-brand-400' -%}
     {%- set disabled_classes = disabled ? ' ' ~ widget_disabled_class|default('border-gray-300 text-gray-500') : '' -%}
-    {%- set error_classes = (errors|length) ? ' ' ~ widget_errors_class|default('border-red-700') : '' -%}
+    {%- set error_classes = (errors|length) ? ' ' ~ widget_errors_class|default('ring-red-500 dark:ring-red-400') : '' -%}
     {%- set existing_classes = attr.class|default('') -%}
     {%- set merged_classes = default_classes ~ ' ' ~ existing_classes ~ disabled_classes ~ error_classes -%}
     {%- set attr = attr|merge({ class: merged_classes|trim }) -%}
@@ -21,8 +21,8 @@
 {%- endblock widget_attributes -%}
 
 {%- block checkbox_row -%}
-    {%- set row_attr = row_attr|merge({ class: row_attr.class|default(row_class|default('space-y-2 flex')) }) -%}
-    {%- set widget_attr = { attr: { class: 'shrink-0 mt-2.5 border-gray-200 rounded-sm text-blue-600 focus:ring-blue-500 dark:bg-neutral-800 dark:border-neutral-700 dark:checked:bg-blue-500 dark:checked:border-blue-500 dark:focus:ring-offset-gray-800' }} -%}
+    {%- set row_attr = row_attr|merge({ class: row_attr.class|default(row_class|default('flex')) }) -%}
+    {%- set widget_attr = { attr: { class: 'size-4 shrink-0 rounded border-gray-300 text-brand-600 focus:ring-brand-600 dark:border-white/20 dark:bg-white/5 dark:checked:bg-brand-500 dark:focus:ring-offset-neutral-900' }} -%}
     {%- if help is not empty -%}
         {%- set widget_attr = {attr: {'aria-describedby': id ~"_help"}} -%}
     {%- endif -%}

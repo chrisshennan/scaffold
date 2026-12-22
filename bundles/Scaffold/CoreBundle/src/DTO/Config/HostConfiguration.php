@@ -7,8 +7,8 @@ namespace Scaffold\CoreBundle\DTO\Config;
 class HostConfiguration
 {
     public function __construct(
-        private(set) string $brochureHost,
-        private(set) string $appHost,
+        public private(set) string $brochureHost,
+        public private(set) string $appHost,
     ) {
     }
 }

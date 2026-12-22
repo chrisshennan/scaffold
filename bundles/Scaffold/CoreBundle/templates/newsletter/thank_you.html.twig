@@ -1,0 +1,14 @@
+{% extends '@ScaffoldCore/layout/page.html.twig' %}
+
+{% block title %}Thank you · {{ scaffold_core.site.name }}{% endblock %}
+{% block page_eyebrow %}Newsletter{% endblock %}
+{% block page_title %}Thank you for subscribing!{% endblock %}
+{% block page_lead %}Please check your inbox (and spam folder) for a confirmation email from {{ scaffold_core.site.name }}.{% endblock %}
+{% block page_align %}center{% endblock %}
+{% block page_width %}max-w-3xl{% endblock %}
+
+{% block body %}
+    <div class="flex justify-center">
+        <a href="{{ path('homepage') }}" class="inline-flex items-center gap-x-1.5 text-sm font-semibold text-brand-600 hover:text-brand-500 dark:text-brand-400">Back to the homepage <span aria-hidden="true">&rarr;</span></a>
+    </div>
+{% endblock %}

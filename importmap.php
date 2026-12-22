@@ -33,4 +33,8 @@ return [
     'preline' => [
         'version' => '5.1.0',
     ],
+    'preline/variants.css' => [
+        'version' => '5.1.0',
+        'type' => 'css',
+    ],
 ];

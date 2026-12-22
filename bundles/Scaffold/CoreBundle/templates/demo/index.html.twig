@@ -1,9 +1,9 @@
-{% extends '@ScaffoldCore/base.html.twig' %}
+{% extends 'base.html.twig' %}
 
-{% block body %}
-    <main class="py-12">
-        {% include '@ScaffoldCore/demo/components/hero.html.twig' %}
+{% block main %}
+    {% include '@ScaffoldCore/demo/components/hero.html.twig' %}
+    <div class="mx-auto w-full max-w-6xl space-y-24 px-4 pb-24 sm:px-6 lg:px-8">
         {% include '@ScaffoldCore/demo/components/techStack.html.twig' %}
         {% include '@ScaffoldCore/demo/components/features.html.twig' %}
-    </main>
+    </div>
 {% endblock %}

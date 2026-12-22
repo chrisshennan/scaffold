@@ -1,19 +1,15 @@
 {% extends 'baseLogin.html.twig' %}
+{% import '@ScaffoldCore/layout/_ui.html.twig' as site %}
 
 {% block title %}Registration complete{% endblock %}
 
 {% block body %}
-    <div class="bg-card border border-card-line rounded-xl shadow-2xs">
-        <div class="p-4 sm:p-7 text-center">
-            <h3 class="block text-2xl font-bold text-foreground">Thank you for registering!</h3>
-            <p class="mt-4 text-sm text-muted-foreground-2">
-                Please check your inbox (and spam folder) for a verification email.
-            </p>
-            {% if expires_in %}
-                <p class="mt-2 text-sm text-muted-foreground-2">
-                    The confirmation link expires in {{ expires_in }}.
-                </p>
-            {% endif %}
-        </div>
-    </div>
+    {{ site.card_open('p-6 text-center sm:p-8') }}
+        {% include '@ScaffoldCore/layout/components/statusIcon.html.twig' with { icon: 'mail' } only %}
+        <h3 class="mt-5 text-2xl font-bold tracking-tight text-gray-900 dark:text-white">Thank you for registering!</h3>
+        <p class="mt-3 text-sm/6 text-gray-600 dark:text-neutral-400">Please check your inbox (and spam folder) for a verification email.</p>
+        {% if expires_in %}
+            <p class="mt-1 text-sm/6 text-gray-600 dark:text-neutral-400">The confirmation link expires in {{ expires_in }}.</p>
+        {% endif %}
+    {{ site.card_close() }}
 {% endblock %}

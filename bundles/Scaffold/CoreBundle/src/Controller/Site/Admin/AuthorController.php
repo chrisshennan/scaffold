@@ -21,7 +21,7 @@ class AuthorController extends AbstractController
     public function index(AuthorRepository $authorRepository): Response
     {
         return $this->render('@ScaffoldCore/site/admin/author/index.html.twig', [
-            'authors' => $authorRepository->findAll(),
+            'authors' => $authorRepository->findBy([], ['name' => 'ASC']),
         ]);
     }
 
@@ -35,6 +35,7 @@ class AuthorController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $entityManager->persist($author);
             $entityManager->flush();
+            $this->addFlash('success', sprintf('Author “%s” was created.', $author->getName()));
 
             return $this->redirectToRoute('app_site_admin_author_index', [], Response::HTTP_FOUND);
         }
@@ -53,6 +54,7 @@ class AuthorController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $entityManager->flush();
+            $this->addFlash('success', sprintf('Author “%s” was saved.', $author->getName()));
 
             return $this->redirectToRoute('app_site_admin_author_index', [], Response::HTTP_FOUND);
         }
@@ -69,6 +71,7 @@ class AuthorController extends AbstractController
         if ($this->isCsrfTokenValid('delete'.$author->getId(), $request->getPayload()->getString('_token'))) {
             $entityManager->remove($author);
             $entityManager->flush();
+            $this->addFlash('success', sprintf('Author “%s” was deleted.', $author->getName()));
         }
 
         return $this->redirectToRoute('app_site_admin_author_index', [], Response::HTTP_FOUND);

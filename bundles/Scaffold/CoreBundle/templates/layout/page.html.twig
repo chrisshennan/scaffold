@@ -1,0 +1,50 @@
+{#
+    Standard content page (decision scaffold/0009): page header (eyebrow, title, lead, meta) on the hero glow, then the
+    body. Legal pages, pricing, blog/project indexes and other simple pages extend this so they share one look:
+
+        {% extends '@ScaffoldCore/layout/page.html.twig' %}
+        {% block page_eyebrow %}Legal{% endblock %}
+        {% block page_title %}Privacy policy{% endblock %}
+        {% block page_lead %}How we look after your data.{% endblock %}
+        {% block page_meta %}Last updated 1 March 2026{% endblock %}
+        {% block page_width %}max-w-3xl{% endblock %}         max-w-3xl for reading, max-w-6xl (default) for grids
+        {% block page_align %}center{% endblock %}            left (default) or center
+        {% block body %}...{% endblock %}
+
+    Wrap long-form text in <article class="{{ site.prose_class() }}">.
+#}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ block('page_title')|striptags|trim|raw }} · {{ scaffold_core.site.name }}{% endblock %}
+
+{% block page_header %}
+    {% import '@ScaffoldCore/layout/_ui.html.twig' as site %}
+    {% set eyebrow = block('page_eyebrow')|trim %}
+    {% set lead = block('page_lead')|trim %}
+    {% set meta = block('page_meta')|trim %}
+    {% set centered = block('page_align')|trim == 'center' %}
+    <div class="relative isolate">
+        {{ site.glow() }}
+        <div class="mx-auto w-full {{ block('page_width')|trim }} px-4 pt-16 pb-2 sm:px-6 sm:pt-24 lg:px-8{{ centered ? ' text-center' : '' }}">
+            {% if eyebrow %}
+                <div class="mb-5">
+                    <span class="inline-flex items-center gap-x-2 rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 ring-1 ring-inset ring-brand-600/15 dark:bg-brand-500/10 dark:text-brand-300 dark:ring-brand-400/25">
+                        <span class="size-1.5 rounded-full bg-brand-500 dark:bg-brand-400" aria-hidden="true"></span>
+                        {{ block('page_eyebrow') }}
+                    </span>
+                </div>
+            {% endif %}
+            <h1 class="text-4xl font-bold tracking-tight text-balance text-gray-900 sm:text-5xl dark:text-white">{% block page_title %}{% endblock %}</h1>
+            {% if lead %}<p class="mt-5 text-lg/8 text-pretty text-gray-600 dark:text-neutral-400{{ centered ? ' mx-auto max-w-2xl' : ' max-w-2xl' }}">{{ block('page_lead') }}</p>{% endif %}
+            {% if meta %}<p class="mt-4 text-sm text-gray-500 dark:text-neutral-500">{{ block('page_meta') }}</p>{% endif %}
+        </div>
+    </div>
+{% endblock %}
+
+{% block container_class %}mx-auto w-full {{ block('page_width')|trim }} px-4 pt-10 pb-20 sm:px-6 lg:px-8{% endblock %}
+
+{% block page_eyebrow %}{% endblock %}
+{% block page_lead %}{% endblock %}
+{% block page_meta %}{% endblock %}
+{% block page_width %}max-w-6xl{% endblock %}
+{% block page_align %}left{% endblock %}

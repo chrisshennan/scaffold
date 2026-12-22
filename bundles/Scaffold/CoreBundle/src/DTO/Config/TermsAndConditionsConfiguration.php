@@ -7,11 +7,11 @@ namespace Scaffold\CoreBundle\DTO\Config;
 class TermsAndConditionsConfiguration
 {
     public function __construct(
-        private(set) string $lastUpdated,
-        private(set) string $contactEmail,
-        private(set) string $siteUrl,
-        private(set) string $jurisdiction,
-        private(set) string $paymentProvider,
+        public private(set) string $lastUpdated,
+        public private(set) string $contactEmail,
+        public private(set) string $siteUrl,
+        public private(set) string $jurisdiction,
+        public private(set) string $paymentProvider,
     ) {
     }
 }

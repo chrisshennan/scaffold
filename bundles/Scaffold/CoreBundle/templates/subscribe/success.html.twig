@@ -1,15 +1,20 @@
-{% extends 'base.html.twig' %}
+{% extends '@ScaffoldCore/layout/page.html.twig' %}
 
-{% block title %}Setting up your subscription...{% endblock %}
+{% block title %}Setting up your subscription… · {{ scaffold_core.site.name }}{% endblock %}
 
 {% block head %}
     {{ parent() }}
     <meta http-equiv="refresh" content="3">
 {% endblock %}
 
+{% block page_eyebrow %}Payment received{% endblock %}
+{% block page_title %}Setting up your subscription…{% endblock %}
+{% block page_lead %}This page will refresh automatically. Please wait a moment.{% endblock %}
+{% block page_align %}center{% endblock %}
+{% block page_width %}max-w-3xl{% endblock %}
+
 {% block body %}
-    <div class="flex flex-col items-center justify-center text-center px-4">
-        <h1 class="text-2xl font-semibold mb-4">Payment received — setting up your subscription...</h1>
-        <p class="text-gray-600">This page will refresh automatically. Please wait a moment.</p>
+    <div class="flex justify-center" role="status" aria-label="Loading">
+        <span class="size-8 animate-spin rounded-full border-[3px] border-brand-600 border-t-transparent dark:border-brand-400 dark:border-t-transparent"></span>
     </div>
 {% endblock %}

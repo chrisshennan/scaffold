@@ -126,6 +126,14 @@
                 "overwrite": true
             },
             {
+                "src": "docs/decisions/scaffold/0008-site-admin-ui.md",
+                "overwrite": true
+            },
+            {
+                "src": "docs/decisions/scaffold/0009-public-theme.md",
+                "overwrite": true
+            },
+            {
                 "src": "docs/decisions/scaffold/README.md",
                 "overwrite": true
             }

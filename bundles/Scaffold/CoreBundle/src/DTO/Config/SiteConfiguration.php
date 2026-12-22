@@ -7,9 +7,9 @@ namespace Scaffold\CoreBundle\DTO\Config;
 class SiteConfiguration
 {
     public function __construct(
-        private(set) string $name,
-        private(set) string $strapline,
-        private(set) string $contactEmail,
+        public private(set) string $name,
+        public private(set) string $strapline,
+        public private(set) string $contactEmail,
     ) {
     }
 }

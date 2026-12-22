@@ -1,25 +1,77 @@
+{#
+    Public theme shell (decision scaffold/0009). The app's templates/base.html.twig extends this and configures it with
+    top-level variables (all optional), then pages extend 'base.html.twig' (or '@ScaffoldCore/layout/page.html.twig'):
+
+        theme_nav             [{ label, href, external? , active? }]   main links (active defaults to "path starts with href")
+        theme_cta             { label, href, external? } | null        primary button on the right of the header
+        theme_login           bool                                     "Log in" link (default: logged out and registration enabled)
+        theme_logo            image URL | null                        shown next to the site name (default: monogram)
+        theme_footer_columns  [{ title, links: [{ label, href, external? }] }]
+        theme_social          [{ label, href, icon }]                  icon: x, bluesky, github, linkedin
+        theme_credit          bool                                     "Built with Scaffold" in the footer (default true)
+
+    Blocks: title, seohead, favicon, head, stylesheets, javascripts, announcement, header, main (page_header,
+    container_class, body), pre_footer, footer, body_end.
+#}
+{% set theme_nav = theme_nav ?? [
+    { label: 'Blog', href: path('scaffold_core_site_blogcontent_index') },
+    { label: 'Pricing', href: path('scaffold_core_bundle_pricing') },
+    { label: 'Newsletter', href: path('scaffold_newsletter_signup') },
+] %}
+{% set theme_cta = theme_cta is defined ? theme_cta : (app.user
+    ? { label: 'My account', href: path('scaffold_my_account') }
+    : (scaffold_auth.registrationEnabled ? { label: 'Get started', href: path('app_register') } : null)) %}
+{% set theme_login = theme_login ?? (not app.user and scaffold_auth.registrationEnabled) %}
+{% set theme_logo = theme_logo ?? null %}
+{% set theme_footer_columns = theme_footer_columns ?? [
+    { title: 'Product', links: [
+        { label: 'Blog', href: path('scaffold_core_site_blogcontent_index') },
+        { label: 'Pricing', href: path('scaffold_core_bundle_pricing') },
+        { label: 'Newsletter', href: path('scaffold_newsletter_signup') },
+    ] },
+    { title: 'Legal', links: [
+        { label: 'Privacy policy', href: path('scaffold_core_bundle_privacy_policy') },
+        { label: 'Terms of service', href: path('scaffold_core_bundle_terms') },
+    ] },
+] %}
+{% set theme_social = theme_social ?? [] %}
+{% set theme_credit = theme_credit ?? true %}
 <!DOCTYPE html>
-<html lang="en" data-controller="hello">
+<html lang="en" class="h-full scroll-smooth">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}{{ scaffold_core.site.name }}{% endblock %}</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
-
+    {% include '@ScaffoldCore/layout/components/themeInit.html.twig' %}
+    {% block seohead %}
+        <meta name="description" content="{{ scaffold_core.site.strapline }}">
+    {% endblock %}
+    {% block favicon %}
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%234f46e5%22/></svg>">
+    {% endblock %}
+    {% block head %}{% endblock %}
     {% block stylesheets %}{% endblock %}
     {% block javascripts %}
         {% block importmap %}{{ importmap('app') }}{% endblock %}
     {% endblock %}
 </head>
-<body class="dark:bg-neutral-900 dark:text-neutral-200">
-    {% include '@ScaffoldCore/layout/components/announcementBar.html.twig' %}
-    {% include '@ScaffoldCore/layout/components/navbar.html.twig' %}
+<body class="flex min-h-full flex-col bg-white text-gray-900 antialiased selection:bg-brand-500/20 dark:bg-neutral-950 dark:text-neutral-100">
+    <a href="#content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:shadow-lg dark:focus:bg-neutral-900">Skip to content</a>
 
-    <div class="mt-auto w-full max-w-[85rem] py-10 px-4 sm:px-6 lg:px-8 mx-auto">
-        {% block body %}{% endblock %}
-    </div>
-    {% include '@ScaffoldCore/layout/components/footer.html.twig' %}
+    {% block announcement %}{% include '@ScaffoldCore/layout/components/announcementBar.html.twig' %}{% endblock %}
+    {% block header %}{% include '@ScaffoldCore/layout/components/navbar.html.twig' %}{% endblock %}
 
+    <main id="content" class="flex-1">
+        {% block main %}
+            {% block page_header %}{% endblock %}
+            <div class="{% block container_class %}mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 lg:px-8{% endblock %}">
+                {% block body %}{% endblock %}
+            </div>
+        {% endblock %}
+    </main>
+
+    {% block pre_footer %}{% endblock %}
+    {% block footer %}{% include '@ScaffoldCore/layout/components/footer.html.twig' %}{% endblock %}
+    {% block body_end %}{% endblock %}
 </body>
 </html>

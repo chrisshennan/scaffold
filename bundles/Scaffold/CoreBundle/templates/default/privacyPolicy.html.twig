@@ -1,25 +1,30 @@
-{% extends '@ScaffoldCore/base.html.twig' %}
+{% extends '@ScaffoldCore/layout/page.html.twig' %}
+{% import '@ScaffoldCore/layout/_ui.html.twig' as site %}
 
 {% block seohead %}
-    <title>Privacy Policy - {{ scaffold_core.site.name }}!</title>
-
-    <link rel="canonical" href="{{ url('app_privacy_policy') }}" />
+    <meta name="description" content="We take your privacy very seriously. And so should you." />
+    <link rel="canonical" href="{{ url('scaffold_core_bundle_privacy_policy') }}" />
 
     <meta property="og:description" content="We take your privacy very seriously. And so should you." />
-    <meta property="og:scaffold_site_name" content="{{ scaffold_core.site.name }}" />}
+    <meta property="og:site_name" content="{{ scaffold_core.site.name }}" />
     <meta property="og:title" content="Privacy Policy - {{ scaffold_core.site.name }}!"/>
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="{{ url('app_privacy_policy') }}" />
+    <meta property="og:url" content="{{ url('scaffold_core_bundle_privacy_policy') }}" />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:description" content="We take your privacy very seriously. And so should you." />
     <meta name="twitter:title" content="Privacy Policy - {{ scaffold_core.site.name }}" />
 {% endblock %}
 
+
+{% block page_eyebrow %}Legal{% endblock %}
+{% block page_title %}Privacy policy{% endblock %}
+{% block page_lead %}How {{ scaffold_core.site.name }} collects, uses and protects your personal information.{% endblock %}
+{% block page_meta %}Last updated {{ scaffold_core.privacyPolicy.lastUpdated|date('jS F Y') }}{% endblock %}
+{% block page_width %}max-w-3xl{% endblock %}
+
 {% block body %}
-    <article class="prose dark:prose-invert prose-lg max-w-none mt-10 mb-10">
-        <h1>Privacy Policy for {{ scaffold_core.site.name }}</h1>
-        <p><strong>Last Updated</strong>: {{ scaffold_core.privacyPolicy.lastUpdated|date('jS F Y') }}</p>
+    <article class="{{ site.prose_class() }}">
 
         <p>{{ scaffold_core.site.name }} ("we," "our," or "us") respects your privacy and is committed to protecting your personal information. This Privacy Policy explains how we collect, use, disclose, and safeguard your data when you use our software-as-a-service (SaaS) platform available at {{ scaffold_core.privacyPolicy.siteUrl }} ("Website"). By using our Service, you agree to the terms of this Privacy Policy.</p>
 

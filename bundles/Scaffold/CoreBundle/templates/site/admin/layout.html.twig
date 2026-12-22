@@ -1,0 +1,163 @@
+{#
+    Site admin shell (decision scaffold/0008). Every /site-admin page extends this:
+
+        {% extends '@ScaffoldCore/site/admin/layout.html.twig' %}
+        {% block title %}Projects{% endblock %}                 <title> and default page heading
+        {% block page_description %}...{% endblock %}           optional line under the heading
+        {% block page_actions %}...buttons...{% endblock %}     right-hand side of the page header
+        {% block breadcrumbs %}{{ ui.breadcrumb(...) }}{% endblock %}
+        {% block content %}...{% endblock %}
+
+    The sidebar comes from scaffold_site_admin_menu() (SiteAdminMenuBuildingEvent), so apps add sections with a
+    listener rather than by overriding this template.
+#}
+{% import '@ScaffoldCore/site/admin/_icons.html.twig' as icons %}
+{% import '@ScaffoldCore/site/admin/_ui.html.twig' as ui %}
+{% set current_route = app.request.attributes.get('_route') %}
+{% set user_label = app.user ? (app.user.firstName|default('') ~ ' ' ~ app.user.surname|default(''))|trim : '' %}
+{% set user_label = user_label ?: (app.user ? app.user.userIdentifier : '') %}
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-gray-50 dark:bg-neutral-950">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>{% block title %}Admin{% endblock %} · {{ scaffold_core.site.name }} admin</title>
+    {# Apply the saved theme before first paint (no light flash in dark mode). Keep in sync with scaffold_theme_controller.js. #}
+    <script>
+        (() => {
+            let theme = 'system';
+            try { theme = localStorage.getItem('scaffold-theme') || 'system'; } catch (e) {}
+            const dark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+            document.documentElement.classList.toggle('dark', dark);
+            document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+        })();
+    </script>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%232563eb%22/></svg>">
+    {% block stylesheets %}{% endblock %}
+    {% block javascripts %}
+        {% block importmap %}{{ importmap('app') }}{% endblock %}
+    {% endblock %}
+</head>
+<body class="h-full font-sans text-gray-900 antialiased dark:text-neutral-100">
+
+{# ---------- Sidebar (off-canvas below lg) ---------- #}
+<aside id="scaffold-admin-sidebar"
+       class="hs-overlay [--auto-close:lg] hs-overlay-open:translate-x-0 -translate-x-full transition-all duration-300 transform hidden fixed inset-y-0 start-0 z-[60] w-64 border-e border-gray-200 bg-white lg:block lg:translate-x-0 lg:end-auto lg:bottom-0 dark:border-neutral-800 dark:bg-neutral-900"
+       role="dialog" tabindex="-1" aria-label="Admin navigation">
+    <div class="flex h-full flex-col">
+        <div class="flex h-16 shrink-0 items-center justify-between gap-x-3 px-5">
+            <a href="{{ path('app_site_admin_index') }}" class="flex min-w-0 items-center gap-x-2.5 focus:outline-none">
+                <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-blue-600 text-sm font-bold text-white">{{ scaffold_core.site.name|first|upper }}</span>
+                <span class="min-w-0">
+                    <span class="block truncate text-sm font-semibold text-gray-900 dark:text-white">{{ scaffold_core.site.name }}</span>
+                    <span class="block text-[11px] font-medium uppercase tracking-wider text-gray-400 dark:text-neutral-500">Admin</span>
+                </span>
+            </a>
+            <button type="button" class="lg:hidden -me-2 rounded-lg p-2 text-gray-500 hover:bg-gray-100 dark:text-neutral-400 dark:hover:bg-neutral-800" data-hs-overlay="#scaffold-admin-sidebar" aria-label="Close navigation">
+                {{ icons.icon('x', 'size-5') }}
+            </button>
+        </div>
+
+        <nav class="flex-1 overflow-y-auto px-3 pb-4" aria-label="Admin">
+            {% for group, items in scaffold_site_admin_menu() %}
+                <p class="mt-5 mb-1.5 px-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-neutral-500">{{ group }}</p>
+                <ul class="space-y-0.5">
+                    {% for item in items %}
+                        {% set active = item.isActive(current_route) %}
+                        <li>
+                            <a href="{{ path(item.route, item.routeParams) }}"
+                               class="group flex items-center gap-x-3 rounded-lg px-2 py-1.5 text-sm font-medium transition {{ active ? 'bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-400' : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white' }}"
+                               {% if active %}aria-current="page"{% endif %}>
+                                {{ icons.icon(item.icon, 'size-5 shrink-0 ' ~ (active ? 'text-blue-600 dark:text-blue-400' : 'text-gray-400 group-hover:text-gray-600 dark:text-neutral-500 dark:group-hover:text-neutral-300')) }}
+                                {{ item.label }}
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endfor %}
+        </nav>
+
+        {% if app.user %}
+            <div class="border-t border-gray-200 p-3 dark:border-neutral-800">
+                <div class="hs-dropdown [--placement:top-left] relative w-full">
+                    <button id="scaffold-admin-user-menu" type="button" class="hs-dropdown-toggle flex w-full items-center gap-x-3 rounded-lg p-2 text-start hover:bg-gray-100 focus:outline-none focus:bg-gray-100 dark:hover:bg-neutral-800 dark:focus:bg-neutral-800" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu">
+                        {{ ui.avatar(user_label) }}
+                        <span class="min-w-0 flex-1">
+                            <span class="block truncate text-sm font-medium text-gray-900 dark:text-white">{{ user_label }}</span>
+                            <span class="block truncate text-xs text-gray-500 dark:text-neutral-400">{{ app.user.userIdentifier }}</span>
+                        </span>
+                        {{ icons.icon('chevron-up-down', 'size-4 shrink-0 text-gray-400') }}
+                    </button>
+                    <div class="hs-dropdown-menu hs-dropdown-open:opacity-100 z-[70] hidden w-56 rounded-xl bg-white p-1.5 opacity-0 shadow-lg ring-1 ring-gray-900/5 transition-[opacity,margin] duration dark:bg-neutral-800 dark:ring-white/10" role="menu" aria-orientation="vertical" aria-labelledby="scaffold-admin-user-menu">
+                        <a class="flex items-center gap-x-2.5 rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-neutral-300 dark:hover:bg-neutral-700" href="{{ path('scaffold_my_account') }}">{{ icons.icon('user', 'size-4 text-gray-400') }}My account</a>
+                        <a class="flex items-center gap-x-2.5 rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-neutral-300 dark:hover:bg-neutral-700" href="{{ path('homepage') }}" target="_blank">{{ icons.icon('external', 'size-4 text-gray-400') }}View site</a>
+                        <div class="my-1 border-t border-gray-100 dark:border-neutral-700"></div>
+                        <a class="flex items-center gap-x-2.5 rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-neutral-300 dark:hover:bg-neutral-700" href="{{ path('app_logout') }}">{{ icons.icon('logout', 'size-4 text-gray-400') }}Log out</a>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</aside>
+
+<div class="lg:ps-64">
+    {# ---------- Top bar ---------- #}
+    <header class="sticky top-0 z-40 flex h-16 items-center gap-x-4 border-b border-gray-200 bg-white/80 px-4 backdrop-blur sm:px-6 lg:px-8 dark:border-neutral-800 dark:bg-neutral-900/80">
+        <button type="button" class="-ms-2 rounded-lg p-2 text-gray-600 hover:bg-gray-100 lg:hidden dark:text-neutral-300 dark:hover:bg-neutral-800" aria-haspopup="dialog" aria-expanded="false" aria-controls="scaffold-admin-sidebar" data-hs-overlay="#scaffold-admin-sidebar" aria-label="Open navigation">
+            {{ icons.icon('menu', 'size-5') }}
+        </button>
+        <nav class="flex min-w-0 flex-1 items-center gap-x-1.5 text-sm" aria-label="Breadcrumb">
+            {% block breadcrumbs %}
+                <span class="truncate font-medium text-gray-900 dark:text-white">{{ block('title') }}</span>
+            {% endblock %}
+        </nav>
+        <div class="inline-flex rounded-lg bg-gray-100 p-0.5 dark:bg-neutral-800" role="radiogroup" aria-label="Colour theme" data-controller="scaffold--theme">
+            {% for value, option in { light: { label: 'Light', icon: 'sun' }, dark: { label: 'Dark', icon: 'moon' }, system: { label: 'System', icon: 'computer' } } %}
+                <button type="button" role="radio" aria-checked="false" title="{{ option.label }} theme" data-theme-value="{{ value }}"
+                        data-scaffold--theme-target="option" data-action="scaffold--theme#choose"
+                        class="rounded-md p-1.5 text-gray-500 hover:text-gray-900 aria-checked:bg-white aria-checked:text-gray-900 aria-checked:shadow-xs dark:text-neutral-400 dark:hover:text-white dark:aria-checked:bg-neutral-700 dark:aria-checked:text-white">
+                    {{ icons.icon(option.icon, 'size-4') }}<span class="sr-only">{{ option.label }}</span>
+                </button>
+            {% endfor %}
+        </div>
+        <div class="hidden sm:block">
+            <a href="{{ path('homepage') }}" target="_blank" class="{{ ui.button_class('ghost', 'sm') }}">
+                {{ icons.icon('external', 'size-4') }} View site
+            </a>
+        </div>
+    </header>
+
+    <main class="px-4 py-8 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-7xl">
+            {# ---------- Flash messages ---------- #}
+            {% for type, messages in app.flashes(['success', 'error', 'warning']) %}
+                {% for message in messages %}
+                    {% set tone = { success: 'bg-emerald-50 text-emerald-800 ring-emerald-600/20 dark:bg-emerald-500/10 dark:text-emerald-300', error: 'bg-red-50 text-red-800 ring-red-600/20 dark:bg-red-500/10 dark:text-red-300', warning: 'bg-amber-50 text-amber-800 ring-amber-600/20 dark:bg-amber-500/10 dark:text-amber-300' }[type] %}
+                    <div id="scaffold-flash-{{ type }}-{{ loop.index }}" class="mb-6 flex items-start gap-x-3 rounded-xl px-4 py-3 text-sm ring-1 ring-inset {{ tone }}" role="alert">
+                        {{ icons.icon(type == 'success' ? 'check-circle' : 'warning', 'size-5 shrink-0') }}
+                        <p class="flex-1 font-medium">{{ message }}</p>
+                        <button type="button" class="-m-1 rounded-md p-1 opacity-60 hover:opacity-100" data-hs-remove-element="#scaffold-flash-{{ type }}-{{ loop.index }}" aria-label="Dismiss">{{ icons.icon('x', 'size-4') }}</button>
+                    </div>
+                {% endfor %}
+            {% endfor %}
+
+            {# ---------- Page header ---------- #}
+            {% block page_header %}
+                <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                    <div class="min-w-0">
+                        <h1 class="truncate text-2xl font-semibold tracking-tight text-gray-900 dark:text-white">{% block page_title %}{{ block('title') }}{% endblock %}</h1>
+                        {% set description = block('page_description') is defined ? block('page_description')|trim : '' %}
+                        {% if description %}<p class="mt-1 text-sm text-gray-500 dark:text-neutral-400">{{ description|raw }}</p>{% endif %}
+                    </div>
+                    <div class="flex shrink-0 flex-wrap items-center gap-2">{% block page_actions %}{% endblock %}</div>
+                </div>
+            {% endblock %}
+
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+</div>
+
+</body>
+</html>

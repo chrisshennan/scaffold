@@ -1,26 +1,58 @@
+{#
+    Auth shell (login, register, password reset; decision scaffold/0009): brand, a centred card column and a slim
+    footer, on the same tokens as the public theme. Pages put their card in {% block body %}; build it with
+    site.card_open() / site.card_close() and site.input_class() from @ScaffoldCore/layout/_ui.html.twig.
+#}
+{% import '@ScaffoldCore/layout/_ui.html.twig' as site %}
+{% set theme_logo = theme_logo ?? null %}
 <!DOCTYPE html>
-<html lang="en" data-controller="hello">
+<html lang="en" class="h-full">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}{{ scaffold_core.site.name }}{% endblock %}</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
-
+    <meta name="robots" content="noindex">
+    <title>{% block title %}{{ scaffold_core.site.name }}{% endblock %} · {{ scaffold_core.site.name }}</title>
+    {% include '@ScaffoldCore/layout/components/themeInit.html.twig' %}
+    {% block favicon %}
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%234f46e5%22/></svg>">
+    {% endblock %}
+    {% block head %}{% endblock %}
     {% block stylesheets %}{% endblock %}
     {% block javascripts %}
         {% block importmap %}{{ importmap('app') }}{% endblock %}
     {% endblock %}
 </head>
-<body class="dark:bg-neutral-900 dark:text-neutral-200">
-{% include '@ScaffoldCore/layout/components/announcementBar.html.twig' %}
-{% include '@ScaffoldCore/layout/components/navbar.html.twig' %}
+<body class="relative isolate flex min-h-full flex-col bg-gray-50 text-gray-900 antialiased dark:bg-neutral-950 dark:text-neutral-100">
+    {{ site.glow() }}
 
-<main id="content" class="w-full max-w-md mx-auto p-6">
-    {% block body %}{% endblock %}
-</main>
+    <header class="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-6 sm:px-6 lg:px-8">
+        <a href="{{ path('homepage') }}" class="inline-flex items-center gap-x-2.5" aria-label="{{ scaffold_core.site.name }} home">
+            {% if theme_logo %}
+                <img src="{{ theme_logo }}" alt="" class="size-8 rounded-full ring-1 ring-gray-900/10 dark:ring-white/10" width="32" height="32">
+            {% else %}
+                <span class="flex size-8 items-center justify-center rounded-lg bg-gradient-to-br from-brand-600 to-accent-500 text-sm font-bold text-white shadow-sm" aria-hidden="true">{{ scaffold_core.site.name|first|upper }}</span>
+            {% endif %}
+            <span class="text-base font-semibold tracking-tight text-gray-900 dark:text-white">{{ scaffold_core.site.name }}</span>
+        </a>
+        <a href="{{ path('homepage') }}" class="{{ site.button_class('ghost', 'sm') }}">
+            <svg class="size-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"/></svg>
+            Back to site
+        </a>
+    </header>
 
-{% include '@ScaffoldCore/layout/components/footer.html.twig' %}
+    <main id="content" class="flex flex-1 items-start justify-center px-4 pt-6 pb-16 sm:pt-12">
+        <div class="w-full max-w-md">
+            {% block body %}{% endblock %}
+        </div>
+    </main>
 
+    <footer class="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 text-xs text-gray-500 sm:flex-row sm:px-6 lg:px-8 dark:text-neutral-500">
+        <p>
+            &copy; {{ 'now'|date('Y') }} {{ scaffold_core.site.name }}
+            <span class="mx-2" aria-hidden="true">·</span><a href="{{ path('scaffold_core_bundle_privacy_policy') }}" class="hover:text-gray-900 dark:hover:text-white">Privacy</a>
+            <span class="mx-2" aria-hidden="true">·</span><a href="{{ path('scaffold_core_bundle_terms') }}" class="hover:text-gray-900 dark:hover:text-white">Terms</a>
+        </p>
+        {% include '@ScaffoldCore/layout/components/themeSwitch.html.twig' %}
+    </footer>
 </body>
 </html>

@@ -1,15 +1,54 @@
-{{ form_start(form) }}
-    {{ form_widget(form) }}
+{#
+    Two-column editor: content on the left, publishing / media / SEO cards on the right.
+    Reusable for any content with title, summary, content, publishedAt, slug, mainImage, canonicalUrl
+    (and optionally author), e.g. an app's projects admin.
+    Expects: form, button_label, cancel_url; optional title_placeholder.
+#}
+{% import '@ScaffoldCore/site/admin/_ui.html.twig' as ui %}
+{% form_theme form '@ScaffoldCore/form/scaffold_admin_layout.html.twig' %}
 
-<div class="mt-5">
-    <div class="text-end">
-        <a href="{{ path('app_site_admin_blog_index') }}" class="text-start mr-5 py-2 px-3 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg border border-gray-200 bg-white text-gray-800 shadow-sm hover:bg-gray-50 disabled:opacity-50 disabled:pointer-events-none focus:outline-none focus:bg-gray-50 dark:bg-transparent dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:focus:bg-neutral-800">
-            Cancel
-        </a>
+{{ form_start(form, { attr: { id: 'scaffold-admin-form', novalidate: 'novalidate' } }) }}
+    {% if not form.vars.valid %}
+        <div class="mb-6 rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-800 ring-1 ring-inset ring-red-600/20 dark:bg-red-500/10 dark:text-red-300" role="alert">
+            Please fix the highlighted fields and save again.
+            {{ form_errors(form) }}
+        </div>
+    {% endif %}
 
-        <button class="text-end btn py-2 px-3 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg border border-transparent bg-blue-600 text-white hover:bg-blue-700 focus:outline-none focus:bg-blue-700 disabled:opacity-50 disabled:pointer-events-none">
-            {{ button_label|default('Save') }}
-        </button>
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div class="space-y-6 lg:col-span-2">
+            {{ ui.card_open() }}
+                <div class="space-y-5">
+                    {{ form_row(form.title, { attr: { class: 'text-base font-medium', placeholder: title_placeholder|default('Post title') } }) }}
+                    {{ form_row(form.summary, { attr: { rows: 3, placeholder: 'A sentence or two shown in listings and search results' } }) }}
+                    {{ form_row(form.content) }}
+                </div>
+            {{ ui.card_close() }}
+        </div>
+
+        <div class="space-y-6">
+            {{ ui.card_open('Publishing', 'Leave the date empty to keep it as a draft. A future date schedules it.') }}
+                <div class="space-y-4">
+                    {{ form_row(form.publishedAt, { label: 'Publish date' }) }}
+                    {% if form.author is defined %}{{ form_row(form.author) }}{% endif %}
+                    {{ form_row(form.slug, { help: 'Used in the URL. Lowercase letters, numbers and hyphens.' }) }}
+                </div>
+            {{ ui.card_close() }}
+
+            {{ ui.card_open('Media') }}
+                {{ form_row(form.mainImage, { label: 'Main image', help: 'Path under public/ (e.g. /uploads/images/cover.jpg) or a full https:// URL.' }) }}
+            {{ ui.card_close() }}
+
+            {{ ui.card_open('SEO') }}
+                {{ form_row(form.canonicalUrl, { label: 'Canonical URL', help: 'Only when the article was first published elsewhere.' }) }}
+            {{ ui.card_close() }}
+
+            {{ form_rest(form) }}
+
+            <div class="flex items-center justify-end gap-x-2">
+                <a href="{{ cancel_url }}" class="{{ ui.button_class('secondary') }}">Cancel</a>
+                <button type="submit" class="{{ ui.button_class('primary') }}">{{ button_label|default('Save') }}</button>
+            </div>
+        </div>
     </div>
-</div>
 {{ form_end(form) }}

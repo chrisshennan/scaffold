@@ -1,26 +1,30 @@
-{% extends '@ScaffoldCore/base.html.twig' %}
+{% extends '@ScaffoldCore/layout/page.html.twig' %}
+{% import '@ScaffoldCore/layout/_ui.html.twig' as site %}
 
 {% block seohead %}
-    <title>Terms of Service - {{ scaffold_core.site.name }}!</title>
-
-    <link rel="canonical" href="{{ url('app_terms') }}" />
+    <meta name="description" content="We want everyone to enjoy using {{ scaffold_core.site.name }} so please follow the rules" />
+    <link rel="canonical" href="{{ url('scaffold_core_bundle_terms') }}" />
 
     <meta property="og:description" content="We want everyone to enjoy using {{ scaffold_core.site.name }} so please follow the rules" />
     <meta property="og:site_name" content="{{ scaffold_core.site.name }}" />
     <meta property="og:title" content="Terms of Service - {{ scaffold_core.site.name }}"/>
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="{{ url('app_terms') }}" />
+    <meta property="og:url" content="{{ url('scaffold_core_bundle_terms') }}" />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:description" content="We want everyone to enjoy using {{ scaffold_core.site.name }} so please follow the rules" />
     <meta name="twitter:title" content="Terms of Service - {{ scaffold_core.site.name }}!" />
 {% endblock %}
 
-{% block body %}
-<article class="prose dark:prose-invert prose-lg max-w-none mb-10 mt-10">
-    <h1>Terms of Service for {{ scaffold_core.site.name }}</h1>
 
-    <p><strong>Effective Date:</strong> {{ scaffold_core.termsAndConditions.lastUpdated|date('jS F Y') }}</p>
+{% block page_eyebrow %}Legal{% endblock %}
+{% block page_title %}Terms of service{% endblock %}
+{% block page_lead %}The rules for using {{ scaffold_core.site.name }}. Please read them before you sign up.{% endblock %}
+{% block page_meta %}Effective {{ scaffold_core.termsAndConditions.lastUpdated|date('jS F Y') }}{% endblock %}
+{% block page_width %}max-w-3xl{% endblock %}
+
+{% block body %}
+<article class="{{ site.prose_class() }}">
 
     <p>Welcome to {{ scaffold_core.site.name }} ("Service"). These Terms and Conditions ("Terms") govern your access to and use of our software-as-a-service (SaaS) platform, available at {{ scaffold_core.termsAndConditions.siteUrl }} ("Website"). By accessing or using the Service, you agree to be bound by these Terms. If you do not agree, please do not use the Service.</p>
 

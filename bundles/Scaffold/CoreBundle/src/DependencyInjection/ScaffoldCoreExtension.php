@@ -13,6 +13,8 @@ use Scaffold\CoreBundle\Entity\AbstractAuthor;
 use Scaffold\CoreBundle\Entity\AbstractBlogContent;
 use Scaffold\CoreBundle\Entity\AbstractUser;
 use Scaffold\CoreBundle\Entity\AbstractWorkspace;
+use Scaffold\CoreBundle\Enum\WorkspaceRouting;
+use Scaffold\CoreBundle\Security\AuthFeatures;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\Extension;
@@ -62,6 +64,7 @@ final class ScaffoldCoreExtension extends Extension implements PrependExtensionI
         $container->prependExtensionConfig('twig', [
             'globals' => [
                 'scaffold_core' => '@'.SiteContext::class,
+                'scaffold_auth' => '@'.AuthFeatures::class,
             ],
         ]);
 
@@ -98,6 +101,15 @@ final class ScaffoldCoreExtension extends Extension implements PrependExtensionI
         $container->setParameter('scaffold_core.monitoring.ping_urls', $config['monitoring']['ping_urls'] ?? []);
         $container->setParameter('scaffold_core.brochure_host', $config['site']['domain']);
         $container->setParameter('scaffold_core.app_host', $config['site']['app_subdomain'].'.'.$config['site']['domain']);
+        $container->setParameter('scaffold_core.newsletter.beehiiv_api_key', $config['newsletter']['beehiiv_api_key']);
+        $container->setParameter('scaffold_core.newsletter.beehiiv_publication_id', $config['newsletter']['beehiiv_publication_id']);
+
+        $container->register(AuthFeatures::class, AuthFeatures::class)
+            ->setArguments([
+                '$registrationEnabled' => $config['registration_enabled'],
+                '$passwordResetEnabled' => $config['password_reset_enabled'],
+                '$workspaceRouting' => WorkspaceRouting::from($config['workspace_routing']),
+            ]);
 
         $container->register(SiteConfiguration::class, SiteConfiguration::class)
             ->setArguments([

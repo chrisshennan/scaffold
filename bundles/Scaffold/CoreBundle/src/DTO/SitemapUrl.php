@@ -9,8 +9,8 @@ use DateTimeImmutable;
 final class SitemapUrl
 {
     public function __construct(
-        private(set) string $loc,
-        private(set) ?DateTimeImmutable $lastModified = null,
+        public private(set) string $loc,
+        public private(set) ?DateTimeImmutable $lastModified = null,
     ) {
     }
 }

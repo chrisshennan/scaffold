@@ -1,0 +1,99 @@
+{#
+    Site admin form theme (decision scaffold/0008). Applied per form in the admin templates:
+        {% form_theme form '@ScaffoldCore/form/scaffold_admin_layout.html.twig' %}
+    Public-facing forms keep scaffold_tailwind_layout.
+#}
+{% use '@ScaffoldCore/form/scaffold_tailwind_layout.html.twig' %}
+
+{%- block form_row -%}
+    {%- set row_attr = row_attr|merge({ class: row_attr.class|default(row_class|default('space-y-1.5')) }) -%}
+    <div{% with {attr: row_attr} %}{{ block('attributes') }}{% endwith %}>
+        {{- form_label(form) -}}
+        {{- form_widget(form, widget_attr|default({})) -}}
+        {{- form_help(form) -}}
+        {{- form_errors(form) -}}
+    </div>
+{%- endblock form_row -%}
+
+{%- block form_label -%}
+    {%- set label_attr = label_attr|merge({ class: label_attr.class|default('block text-sm font-medium text-gray-900 dark:text-neutral-100') }) -%}
+    {%- if label is not same as(false) -%}
+        {%- if not compound -%}{%- set label_attr = label_attr|merge({'for': id}) -%}{%- endif -%}
+        {%- if label is empty -%}{%- set label = name|humanize -%}{%- endif -%}
+        <label{% with { attr: label_attr } %}{{ block('attributes') }}{% endwith %}>
+            {{- translation_domain is same as(false) ? label : label|trans(label_translation_parameters, translation_domain) -}}
+            {%- if not required -%}<span class="ms-1 text-xs font-normal text-gray-400 dark:text-neutral-500">Optional</span>{%- endif -%}
+        </label>
+    {%- endif -%}
+{%- endblock form_label -%}
+
+{%- block widget_attributes -%}
+    {%- set default_classes = 'block w-full rounded-lg border-0 bg-white px-3 py-2 text-sm text-gray-900 shadow-xs ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-blue-600 focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-500 dark:bg-neutral-900 dark:text-neutral-100 dark:ring-neutral-700 dark:focus:ring-blue-500' -%}
+    {%- set error_classes = (errors|length) ? ' ring-red-500 focus:ring-red-500 dark:ring-red-500' : '' -%}
+    {%- set attr = attr|merge({ class: (default_classes ~ ' ' ~ attr.class|default('') ~ error_classes)|trim }) -%}
+    {{- block('attributes') -}}
+    {%- if id is not empty %} id="{{ id }}"{% endif %} name="{{ full_name }}"
+    {%- if disabled %} disabled="disabled"{% endif -%}
+    {%- if required %} required="required"{% endif -%}
+{%- endblock widget_attributes -%}
+
+{%- block form_help -%}
+    {%- if help is not empty -%}
+        <p id="{{ id }}_help" class="text-xs text-gray-500 dark:text-neutral-400">
+            {{- translation_domain is same as(false) or help_translation_parameters is not defined ? help : help|trans(help_translation_parameters, translation_domain) -}}
+        </p>
+    {%- endif -%}
+{%- endblock form_help -%}
+
+{%- block form_errors -%}
+    {%- if errors|length > 0 -%}
+        {%- for error in errors -%}
+            <p class="flex items-center gap-1.5 text-xs font-medium text-red-600 dark:text-red-400" id="{{ id ~ '_error' ~ loop.index }}">
+                <svg class="size-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-8-5a.75.75 0 0 1 .75.75v4.5a.75.75 0 0 1-1.5 0v-4.5A.75.75 0 0 1 10 5Zm0 10a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z" clip-rule="evenodd"/></svg>
+                {{ error.message }}
+            </p>
+        {%- endfor -%}
+    {%- endif -%}
+{%- endblock form_errors -%}
+
+{%- block markdown_textarea_row -%}
+    <div data-controller="scaffold--markdown-textarea" class="space-y-1.5">
+        <div class="relative" data-scaffold--markdown-textarea-upload-url-value="{{ path('app_site_markdown_textrea_image_upload') }}">
+            <div class="flex items-end justify-between gap-4">
+                {{ form_label(form) }}
+                <nav class="inline-flex rounded-lg bg-gray-100 p-0.5 text-xs font-medium dark:bg-neutral-800" aria-label="Editor mode" role="tablist" aria-orientation="horizontal">
+                    <button id="tabs-edit-content-button" type="button"
+                            class="hs-tab-active:bg-white hs-tab-active:text-gray-900 hs-tab-active:shadow-xs rounded-md px-3 py-1 text-gray-600 dark:hs-tab-active:bg-neutral-700 dark:hs-tab-active:text-white dark:text-neutral-400 active"
+                            aria-selected="true" data-hs-tab="#tabs-edit-content" aria-controls="tabs-edit-content" role="tab">
+                        Write
+                    </button>
+                    <button id="tabs-preview-content-button" type="button"
+                            class="hs-tab-active:bg-white hs-tab-active:text-gray-900 hs-tab-active:shadow-xs rounded-md px-3 py-1 text-gray-600 dark:hs-tab-active:bg-neutral-700 dark:hs-tab-active:text-white dark:text-neutral-400"
+                            aria-selected="false" data-hs-tab="#tabs-preview-content" aria-controls="tabs-preview-content" role="tab"
+                            data-action="click->scaffold--markdown-textarea#preview">
+                        Preview
+                    </button>
+                </nav>
+            </div>
+
+            <div id="tabs-edit-content" role="tabpanel" aria-labelledby="tabs-edit-content-button" class="mt-1.5 h-[560px]">
+                {{ form_widget(form, {attr: {class: 'h-full font-mono text-[13px] leading-6 resize-none'}}) }}
+            </div>
+
+            <div id="tabs-preview-content" class="mt-1.5 hidden" role="tabpanel" aria-labelledby="tabs-preview-content-button">
+                <div class="prose prose-sm dark:prose-invert h-[560px] w-full max-w-none overflow-y-auto rounded-lg px-4 py-3 ring-1 ring-inset ring-gray-300 dark:ring-neutral-700"
+                     data-scaffold--markdown-textarea-target="previewPanel"></div>
+            </div>
+
+            <div data-scaffold--markdown-textarea-target="loader"
+                 class="pointer-events-none absolute inset-0 z-10 rounded-lg bg-white/70 opacity-0 transition-opacity dark:bg-neutral-900/70">
+                <span class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 inline-flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-sm font-medium text-gray-700 shadow-sm ring-1 ring-gray-200 dark:bg-neutral-800 dark:text-neutral-200 dark:ring-neutral-700" role="status">
+                    <svg class="size-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" class="opacity-25"/><path d="M22 12a10 10 0 0 1-10 10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+                    Uploading…
+                </span>
+            </div>
+        </div>
+        {{ form_help(form) }}
+        {{ form_errors(form) }}
+    </div>
+{%- endblock markdown_textarea_row -%}

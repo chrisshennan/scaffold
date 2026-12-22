@@ -1,0 +1,11 @@
+{# Light / dark / system switch (scaffold--theme controller, decision scaffold/0008). #}
+{% import '@ScaffoldCore/site/admin/_icons.html.twig' as icons %}
+<div class="inline-flex self-start rounded-full bg-gray-900/5 p-0.5 sm:self-auto dark:bg-white/10" role="radiogroup" aria-label="Colour theme" data-controller="scaffold--theme">
+    {% for value, option in { light: { label: 'Light', icon: 'sun' }, dark: { label: 'Dark', icon: 'moon' }, system: { label: 'System', icon: 'computer' } } %}
+        <button type="button" role="radio" aria-checked="false" title="{{ option.label }} theme" data-theme-value="{{ value }}"
+                data-scaffold--theme-target="option" data-action="scaffold--theme#choose"
+                class="rounded-full p-1.5 text-gray-500 transition-colors hover:text-gray-900 aria-checked:bg-white aria-checked:text-gray-900 aria-checked:shadow-xs dark:text-neutral-400 dark:hover:text-white dark:aria-checked:bg-neutral-700 dark:aria-checked:text-white">
+            {{ icons.icon(option.icon, 'size-4') }}<span class="sr-only">{{ option.label }}</span>
+        </button>
+    {% endfor %}
+</div>

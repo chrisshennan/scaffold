@@ -1,44 +1,31 @@
-<div class="grid md:grid-cols-2 gap-4 md:gap-8 xl:gap-20 md:items-center">
-    <div>
-        <h1 class="block text-3xl font-bold text-gray-800 sm:text-4xl lg:text-6xl lg:leading-tight dark:text-white">Welcome to  <span class="text-blue-600">{{ scaffold_core.site.name }}</span></h1>
-        <p class="mt-3 text-lg text-gray-800 dark:text-neutral-400">{{ scaffold_core.site.strapline }}</p>
-
-        <!-- Buttons -->
-        <div class="mt-7 grid gap-3 w-full sm:inline-flex">
-            <a class="py-3 px-4 inline-flex justify-center items-center gap-x-2 text-sm font-medium rounded-lg border border-transparent bg-blue-600 text-white hover:bg-blue-700 focus:outline-none focus:bg-blue-700 disabled:opacity-50 disabled:pointer-events-none" href="http://buildwithscaffold.com/docs">
-                Get Started
-                <svg class="shrink-0 size-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-            </a>
-            <a class="py-3 px-4 inline-flex justify-center items-center gap-x-2 text-sm font-medium rounded-lg border border-gray-200 bg-white text-gray-800 shadow-sm hover:bg-gray-50 focus:outline-none focus:bg-gray-50 disabled:opacity-50 disabled:pointer-events-none dark:bg-neutral-900 dark:border-neutral-700 dark:text-white dark:hover:bg-neutral-800 dark:focus:bg-neutral-800" href="https://newsletter.chrisshennan.com">
-                Signup to my newsletter for updates
-            </a>
+{% import '@ScaffoldCore/layout/_ui.html.twig' as site %}
+<section class="relative isolate">
+    {{ site.glow() }}
+    <div class="mx-auto grid w-full max-w-6xl gap-12 px-4 pt-16 pb-24 sm:px-6 sm:pt-24 lg:grid-cols-2 lg:items-center lg:px-8">
+        <div>
+            {{ site.eyebrow('Symfony SaaS starter kit') }}
+            <h1 class="mt-6 text-4xl font-bold tracking-tight text-balance text-gray-900 sm:text-6xl dark:text-white">Welcome to {{ site.gradient_text(scaffold_core.site.name) }}</h1>
+            <p class="mt-6 text-lg/8 text-pretty text-gray-600 dark:text-neutral-400">{{ scaffold_core.site.strapline }}</p>
+            <div class="mt-10 flex flex-col gap-3 sm:flex-row">
+                {{ site.link_button('Get started', 'https://buildwithscaffold.com/docs', 'primary', 'lg', true) }}
+                {{ site.link_button('Sign up to the newsletter', 'https://newsletter.chrisshennan.com', 'secondary', 'lg') }}
+            </div>
         </div>
-        <!-- End Buttons -->
-
-    </div>
-    <!-- End Col -->
-    <div class="bg-indigo-500 p-10 rounded-3xl pr-0 pb-0 overflow-hidden">
-        <div class="p-8 pr-8 text-base leading-relaxed text-blue-400 bg-gray-900 rounded-tl-xl shadow-lg xl:text-lg xl:pr-16">
-                <pre class="text-[0.8125rem]/6 text-gray-300" style="tab-size: 2">
-<code>
-# Clone Build with Scaffold
+        <div class="rounded-3xl bg-gradient-to-br from-brand-500 to-accent-500 p-1.5 shadow-2xl shadow-brand-900/20">
+            <div class="overflow-hidden rounded-[1.25rem] bg-gray-950 ring-1 ring-white/10">
+                <div class="flex items-center gap-x-1.5 border-b border-white/10 px-4 py-3" aria-hidden="true">
+                    <span class="size-2.5 rounded-full bg-white/20"></span><span class="size-2.5 rounded-full bg-white/20"></span><span class="size-2.5 rounded-full bg-white/20"></span>
+                </div>
+                <pre class="overflow-x-auto p-6 text-[0.8125rem]/6 text-gray-300"><code><span class="text-gray-500"># Clone Build with Scaffold</span>
 git clone https://github.com/chrisshennan/scaffold.git scaffold
 
-# Initialise your project
+<span class="text-gray-500"># Initialise your project</span>
 cd scaffold
 make initialize
 
-...
-
-##############################
-# SCAFFOLD SETUP COMPLETE 🎉 #
-##############################
-
-Happy building!
-</code>
-                </pre>
+<span class="text-accent-400">SCAFFOLD SETUP COMPLETE 🎉</span>
+Happy building!</code></pre>
+            </div>
         </div>
-        <!-- End Col -->
     </div>
-</div>
-<!-- End Grid -->
+</section>

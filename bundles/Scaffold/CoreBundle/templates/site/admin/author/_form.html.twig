@@ -1,15 +1,19 @@
-{{ form_start(form) }}
-    {{ form_widget(form) }}
+{% import '@ScaffoldCore/site/admin/_ui.html.twig' as ui %}
+{% form_theme form '@ScaffoldCore/form/scaffold_admin_layout.html.twig' %}
 
-<div class="mt-5">
-    <div class="text-end">
-        <a href="{{ path('app_site_admin_author_index') }}" class="text-start mr-5 py-2 px-3 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg border border-gray-200 bg-white text-gray-800 shadow-sm hover:bg-gray-50 disabled:opacity-50 disabled:pointer-events-none focus:outline-none focus:bg-gray-50 dark:bg-transparent dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:focus:bg-neutral-800">
-            Cancel
-        </a>
-
-        <button class="text-end btn py-2 px-3 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg border border-transparent bg-blue-600 text-white hover:bg-blue-700 focus:outline-none focus:bg-blue-700 disabled:opacity-50 disabled:pointer-events-none">
-            {{ button_label|default('Save') }}
-        </button>
-    </div>
-</div>
+{{ form_start(form, { attr: { id: 'scaffold-admin-form', novalidate: 'novalidate' } }) }}
+            {{ ui.card_open('Profile', 'Shown alongside the posts this author has written.') }}
+                <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                    {{ form_row(form.name) }}
+                    {{ form_row(form.jobTitle, { label: 'Job title' }) }}
+                    {{ form_row(form.email) }}
+                    {{ form_row(form.website) }}
+                    <div class="sm:col-span-2">{{ form_row(form.biography, { attr: { rows: 5 } }) }}</div>
+                </div>
+                {{ form_rest(form) }}
+            {{ ui.card_close() }}
+            <div class="mt-6 flex items-center justify-end gap-x-2">
+                <a href="{{ path('app_site_admin_author_index') }}" class="{{ ui.button_class('secondary') }}">Cancel</a>
+                <button type="submit" class="{{ ui.button_class('primary') }}">{{ button_label|default('Save') }}</button>
+            </div>
 {{ form_end(form) }}

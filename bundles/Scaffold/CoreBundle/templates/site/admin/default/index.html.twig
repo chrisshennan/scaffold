@@ -1,96 +1,86 @@
-{% extends '@ScaffoldCore/base.html.twig' %}
+{% extends '@ScaffoldCore/site/admin/layout.html.twig' %}
+{% import '@ScaffoldCore/site/admin/_icons.html.twig' as icons %}
+{% import '@ScaffoldCore/site/admin/_ui.html.twig' as ui %}
 
 {% block title %}Dashboard{% endblock %}
+{% block page_description %}Welcome back{{ app.user and app.user.firstName|default(false) ? ', ' ~ app.user.firstName : '' }}. Here's what's happening on {{ scaffold_core.site.name }}.{% endblock %}
+{% block page_actions %}
+    {{ ui.link_button(path('app_site_admin_blog_new'), 'New post', 'primary', 'plus') }}
+{% endblock %}
 
-{% block body %}
-    <!-- Card -->
-    <div class="flex flex-col w-full">
-        <div class="-m-1.5 overflow-x-auto">
-            <div class="p-1.5 min-w-full inline-block align-middle">
-                <div class="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden dark:bg-neutral-800 dark:border-neutral-700">
-                    <!-- Header -->
-                    <div class="px-6 py-4 grid gap-3 md:flex md:justify-between md:items-center border-b border-gray-200 dark:border-neutral-700">
-                        <div>
-                            <h2 class="text-xl font-semibold text-gray-800 dark:text-neutral-200">
-                                Admin Dashboard
-                            </h2>
-                        </div>
-                    </div>
-                    <!-- End Header -->
+{% block content %}
+    {# Stat cards come from SiteAdminDashboardBuildingEvent listeners. #}
+    {% if stats is not empty %}
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {% for stat in stats %}
+                {% set tag = stat.route ? 'a' : 'div' %}
+                <{{ tag }}{% if stat.route %} href="{{ path(stat.route, stat.routeParams) }}"{% endif %}
+                    class="group relative flex items-start gap-x-4 rounded-xl bg-white p-5 shadow-xs ring-1 ring-gray-900/5 transition dark:bg-neutral-900 dark:ring-white/10{{ stat.route ? ' hover:shadow-md hover:ring-gray-900/10' : '' }}">
+                    <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400">{{ icons.icon(stat.icon, 'size-5') }}</span>
+                    <span class="min-w-0">
+                        <span class="block truncate text-sm font-medium text-gray-500 dark:text-neutral-400">{{ stat.label }}</span>
+                        <span class="mt-1 block text-2xl font-semibold tracking-tight text-gray-900 dark:text-white">{{ stat.value }}</span>
+                        {% if stat.description %}<span class="mt-0.5 block truncate text-xs text-gray-500 dark:text-neutral-400">{{ stat.description }}</span>{% endif %}
+                    </span>
+                    {% if stat.route %}{{ icons.icon('chevron-right', 'absolute end-4 top-5 size-4 text-gray-300 transition group-hover:text-gray-500 dark:text-neutral-600') }}{% endif %}
+                </{{ tag }}>
+            {% endfor %}
+        </div>
+    {% endif %}
 
-                    <!-- Table -->
-                    <table class="min-w-full divide-y divide-gray-200 dark:divide-neutral-700 ">
-                        <thead class="bg-gray-50 dark:bg-neutral-800">
-                        <tr>
-                            <th scope="col" class="ps-6 py-3 text-start">
-                                <div class="flex items-center gap-x-2">
-                                    <span class="text-xs font-semibold uppercase tracking-wide text-gray-800 dark:text-neutral-200">
-                                      Name
+    <div class="mt-8 grid grid-cols-1 gap-6 xl:grid-cols-3">
+        <div class="xl:col-span-2">
+            <section class="overflow-hidden rounded-xl bg-white shadow-xs ring-1 ring-gray-900/5 dark:bg-neutral-900 dark:ring-white/10">
+                <header class="flex items-center justify-between border-b border-gray-100 px-5 py-4 dark:border-neutral-800">
+                    <h2 class="text-sm font-semibold text-gray-900 dark:text-white">Recently updated posts</h2>
+                    <a href="{{ path('app_site_admin_blog_index') }}" class="text-sm font-medium text-blue-600 hover:text-blue-500 dark:text-blue-400">View all</a>
+                </header>
+                {% if recent_posts is empty %}
+                    {{ ui.empty_state('document', 'No posts yet', 'Write your first post to get started.', path('app_site_admin_blog_new'), 'New post') }}
+                {% else %}
+                    <ul class="divide-y divide-gray-100 dark:divide-neutral-800">
+                        {% for post in recent_posts %}
+                            <li>
+                                <a href="{{ path('app_site_admin_blog_edit', {post: post.id}) }}" class="flex items-center gap-x-4 px-5 py-3.5 hover:bg-gray-50 dark:hover:bg-neutral-800/50">
+                                    <span class="min-w-0 flex-1">
+                                        <span class="block truncate text-sm font-medium text-gray-900 dark:text-white">{{ post.title }}</span>
+                                        <span class="mt-0.5 block truncate text-xs text-gray-500 dark:text-neutral-400">
+                                            Updated {{ post.updatedAt ? post.updatedAt|date('j M Y') : '—' }} · {{ post.author.name }}
+                                        </span>
                                     </span>
-                                </div>
-                            </th>
-                            <th scope="col" class="px-6 py-3 text-start">
-                                <div class="flex items-center gap-x-2">
-                                    <span class="text-xs font-semibold uppercase tracking-wide text-gray-800 dark:text-neutral-200">
-                                      Description
-                                    </span>
-                                </div>
-                            </th>
-                            <th scope="col" class="px-6 py-3 text-start">
-                                <div class="flex items-center gap-x-2">
-                                    <span class="text-xs font-semibold uppercase tracking-wide text-gray-800 dark:text-neutral-200">
-                                      Actions
-                                    </span>
-                                </div>
-                            </th>
-                        </tr>
-                        </thead>
+                                    {{ ui.status_badge(post.publishedAt) }}
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </section>
+        </div>
 
-                        <tbody class="divide-y divide-gray-200 dark:divide-neutral-700">
-                        <tr>
-                            <td class="size-px whitespace-nowrap">
-                                <div class="ps-6 py-3">
-                                    <span class="block text-sm font-semibold text-gray-800 dark:text-neutral-200">Blog posts</span>
-                                </div>
-                            </td>
-                            <td class="size-px whitespace-nowrap">
-                                <div class="ps-6 py-3">
-                                    <span class="block text-sm text-gray-800 dark:text-neutral-200">Add, edit and delete all of your blog posts</span>
-                                </div>
-                            </td>
-                            <td class="size-px whitespace-nowrap">
-                                <div class="px-6 py-1.5">
-                                    <a class="inline-flex items-center gap-x-1 text-sm text-blue-600 decoration-2 hover:underline focus:outline-none focus:underline font-medium dark:text-blue-500" href="{{ path('app_site_admin_blog_index') }}">
-                                        Manage
-                                    </a>
-                                </div>
-                            </td>
-                        </tr>
-
-                        <tr>
-                            <td class="size-px whitespace-nowrap">
-                                <div class="ps-6 py-3">
-                                    <span class="block text-sm font-semibold text-gray-800 dark:text-neutral-200">Authors</span>
-                                </div>
-                            </td>
-                            <td class="size-px whitespace-nowrap">
-                                <div class="ps-6 py-3">
-                                    <span class="block text-sm text-gray-800 dark:text-neutral-200">Add, edit and delete all of your authors</span>
-                                </div>
-                            </td>
-                            <td class="size-px whitespace-nowrap">
-                                <div class="px-6 py-1.5">
-                                    <a class="inline-flex items-center gap-x-1 text-sm text-blue-600 decoration-2 hover:underline focus:outline-none focus:underline font-medium dark:text-blue-500" href="{{ path('app_site_admin_author_index') }}">
-                                        Manage
-                                    </a>
-                                </div>
-                            </td>
-                        </tr>
-                        </tbody>
-                    </table>
-                    <!-- End Table -->
-                </div>
-            </div>
+        <div>
+            <section class="rounded-xl bg-white p-5 shadow-xs ring-1 ring-gray-900/5 dark:bg-neutral-900 dark:ring-white/10">
+                <h2 class="text-sm font-semibold text-gray-900 dark:text-white">Quick links</h2>
+                <ul class="mt-3 space-y-1">
+                    {% for group, items in scaffold_site_admin_menu() %}
+                        {% for item in items|filter(i => i.route != 'app_site_admin_index') %}
+                            <li>
+                                <a href="{{ path(item.route, item.routeParams) }}" class="group flex items-center gap-x-3 rounded-lg px-2 py-2 text-sm text-gray-700 hover:bg-gray-50 dark:text-neutral-300 dark:hover:bg-neutral-800">
+                                    {{ icons.icon(item.icon, 'size-5 text-gray-400 group-hover:text-blue-600') }}
+                                    <span class="flex-1">{{ item.label }}</span>
+                                    {{ icons.icon('chevron-right', 'size-4 text-gray-300') }}
+                                </a>
+                            </li>
+                        {% endfor %}
+                    {% endfor %}
+                    <li>
+                        <a href="{{ path('scaffold_my_account') }}" class="group flex items-center gap-x-3 rounded-lg px-2 py-2 text-sm text-gray-700 hover:bg-gray-50 dark:text-neutral-300 dark:hover:bg-neutral-800">
+                            {{ icons.icon('user', 'size-5 text-gray-400 group-hover:text-blue-600') }}
+                            <span class="flex-1">My account</span>
+                            {{ icons.icon('chevron-right', 'size-4 text-gray-300') }}
+                        </a>
+                    </li>
+                </ul>
+            </section>
         </div>
     </div>
 {% endblock %}

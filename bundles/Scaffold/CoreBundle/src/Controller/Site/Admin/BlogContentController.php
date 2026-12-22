@@ -21,7 +21,7 @@ class BlogContentController extends AbstractController
     public function index(BlogContentRepository $contentRepository): Response
     {
         return $this->render('@ScaffoldCore/site/admin/blog/index.html.twig', [
-            'posts' => $contentRepository->findAll(),
+            'posts' => $contentRepository->findForAdmin(),
         ]);
     }
 
@@ -35,6 +35,7 @@ class BlogContentController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $entityManager->persist($content);
             $entityManager->flush();
+            $this->addFlash('success', sprintf('Post “%s” was created.', $content->getTitle()));
 
             return $this->redirectToRoute('app_site_admin_blog_index', [], Response::HTTP_FOUND);
         }
@@ -53,6 +54,7 @@ class BlogContentController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $entityManager->flush();
+            $this->addFlash('success', sprintf('Post “%s” was saved.', $post->getTitle()));
 
             return $this->redirectToRoute('app_site_admin_blog_index', [], Response::HTTP_FOUND);
         }
@@ -69,6 +71,7 @@ class BlogContentController extends AbstractController
         if ($this->isCsrfTokenValid('delete'.$post->getId(), $request->getPayload()->getString('_token'))) {
             $entityManager->remove($post);
             $entityManager->flush();
+            $this->addFlash('success', sprintf('Post “%s” was deleted.', $post->getTitle()));
         }
 
         return $this->redirectToRoute('app_site_admin_blog_index', [], Response::HTTP_FOUND);

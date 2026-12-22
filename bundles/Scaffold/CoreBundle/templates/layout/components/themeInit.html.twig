@@ -1,0 +1,11 @@
+{# Apply the saved light/dark/system theme before first paint (no flash). Shared by the public and auth shells; keep in
+   sync with assets/controllers/scaffold_theme_controller.js (localStorage key "scaffold-theme"). #}
+<script>
+    (() => {
+        let theme = 'system';
+        try { theme = localStorage.getItem('scaffold-theme') || 'system'; } catch (e) {}
+        const dark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.classList.toggle('dark', dark);
+        document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+    })();
+</script>

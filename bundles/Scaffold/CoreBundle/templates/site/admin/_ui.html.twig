@@ -1,0 +1,112 @@
+{#
+    Site admin UI building blocks (decision scaffold/0008). Usage:
+        {% import '@ScaffoldCore/site/admin/_ui.html.twig' as ui %}
+#}
+{# Button classes: primary (one per view), secondary, danger, ghost. #}
+{% macro button_class(variant = 'primary', size = 'md') -%}
+    {%- set base = 'inline-flex items-center justify-center gap-x-1.5 rounded-lg font-semibold whitespace-nowrap transition focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50' -%}
+    {%- set sizes = { sm: 'px-2.5 py-1.5 text-xs', md: 'px-3 py-2 text-sm' } -%}
+    {%- set variants = {
+        primary: 'bg-blue-600 text-white shadow-xs hover:bg-blue-500 focus-visible:ring-blue-600',
+        secondary: 'bg-white text-gray-900 shadow-xs ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus-visible:ring-gray-400 dark:bg-neutral-800 dark:text-neutral-100 dark:ring-neutral-700 dark:hover:bg-neutral-700',
+        danger: 'bg-red-600 text-white shadow-xs hover:bg-red-500 focus-visible:ring-red-600',
+        ghost: 'text-gray-700 hover:bg-gray-100 hover:text-gray-900 focus-visible:ring-gray-400 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white',
+    } -%}
+    {{- base ~ ' ' ~ sizes[size] ~ ' ' ~ variants[variant] -}}
+{%- endmacro %}
+
+{% macro link_button(href, label, variant = 'primary', icon = null, attrs = {}) %}
+    {%- import '@ScaffoldCore/site/admin/_icons.html.twig' as icons -%}
+    {%- import _self as ui -%}
+    <a href="{{ href }}" class="{{ ui.button_class(variant) }}"{% for k, v in attrs %} {{ k }}="{{ v }}"{% endfor %}>
+        {%- if icon %}{{ icons.icon(icon, 'size-4 -ms-0.5') }}{% endif -%}
+        {{ label }}
+    </a>
+{%- endmacro %}
+
+{# Published / Scheduled / Draft pill from a publishedAt date. #}
+{% macro status_badge(publishedAt) %}
+    {%- if publishedAt is null -%}
+        <span class="inline-flex items-center gap-x-1.5 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700 dark:bg-neutral-800 dark:text-neutral-300"><span class="size-1.5 rounded-full bg-gray-400"></span>Draft</span>
+    {%- elseif publishedAt > date() -%}
+        <span class="inline-flex items-center gap-x-1.5 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800 ring-1 ring-inset ring-amber-600/20 dark:bg-amber-500/10 dark:text-amber-400"><span class="size-1.5 rounded-full bg-amber-500"></span>Scheduled</span>
+    {%- else -%}
+        <span class="inline-flex items-center gap-x-1.5 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-600/20 dark:bg-emerald-500/10 dark:text-emerald-400"><span class="size-1.5 rounded-full bg-emerald-500"></span>Published</span>
+    {%- endif -%}
+{%- endmacro %}
+
+{# "draft" | "scheduled" | "published" for filtering. #}
+{% macro status_key(publishedAt) -%}
+    {{- publishedAt is null ? 'draft' : (publishedAt > date() ? 'scheduled' : 'published') -}}
+{%- endmacro %}
+
+{% macro avatar(name, size = 'size-8 text-xs') %}
+    {%- set parts = name|default('?')|split(' ') -%}
+    {%- set initials = (parts|first|first ~ (parts|length > 1 ? parts|last|first : ''))|upper -%}
+    <span class="inline-flex {{ size }} shrink-0 items-center justify-center rounded-full bg-blue-100 font-semibold text-blue-700 dark:bg-blue-500/20 dark:text-blue-300" title="{{ name }}">{{ initials }}</span>
+{%- endmacro %}
+
+{# White surface for content. Pass title for a header row. #}
+{% macro card_open(title = null, description = null, padded = true) %}
+    <section class="overflow-hidden rounded-xl bg-white shadow-xs ring-1 ring-gray-900/5 dark:bg-neutral-900 dark:ring-white/10">
+        {%- if title %}
+            <header class="border-b border-gray-100 px-5 py-4 dark:border-neutral-800">
+                <h2 class="text-sm font-semibold text-gray-900 dark:text-white">{{ title }}</h2>
+                {%- if description %}<p class="mt-0.5 text-xs text-gray-500 dark:text-neutral-400">{{ description }}</p>{% endif %}
+            </header>
+        {%- endif %}
+        <div class="{{ padded ? 'p-5' : '' }}">
+{%- endmacro %}
+
+{% macro card_close() %}
+        </div>
+    </section>
+{%- endmacro %}
+
+{% macro empty_state(icon, title, text, action_href = null, action_label = null) %}
+    {%- import '@ScaffoldCore/site/admin/_icons.html.twig' as icons -%}
+    {%- import _self as ui -%}
+    <div class="px-6 py-16 text-center">
+        <span class="mx-auto flex size-12 items-center justify-center rounded-full bg-gray-100 text-gray-400 dark:bg-neutral-800 dark:text-neutral-500">{{ icons.icon(icon, 'size-6') }}</span>
+        <h3 class="mt-4 text-sm font-semibold text-gray-900 dark:text-white">{{ title }}</h3>
+        <p class="mt-1 text-sm text-gray-500 dark:text-neutral-400">{{ text }}</p>
+        {%- if action_href %}<div class="mt-6">{{ ui.link_button(action_href, action_label, 'primary', 'plus') }}</div>{% endif %}
+    </div>
+{%- endmacro %}
+
+{# items: [{label: 'Blog posts', href: path(...)}, {label: 'Edit'}] — the last item is the current page. #}
+{% macro breadcrumb(items) %}
+    {%- import '@ScaffoldCore/site/admin/_icons.html.twig' as icons -%}
+    {%- for item in items -%}
+        {%- if not loop.first %}{{ icons.icon('chevron-right', 'size-3.5 shrink-0 text-gray-300 dark:text-neutral-600') }}{% endif -%}
+        {%- if item.href is defined and not loop.last -%}
+            <a href="{{ item.href }}" class="truncate text-gray-500 hover:text-gray-900 dark:text-neutral-400 dark:hover:text-white">{{ item.label }}</a>
+        {%- else -%}
+            <span class="truncate font-medium text-gray-900 dark:text-white" aria-current="page">{{ item.label }}</span>
+        {%- endif -%}
+    {%- endfor -%}
+{%- endmacro %}
+
+{#
+    Search box + status tabs for a list wrapped in data-controller="scaffold--admin-list".
+    Rows need data-scaffold--admin-list-target="row", data-status and data-search.
+#}
+{% macro list_toolbar(placeholder = 'Search…', statuses = true) %}
+    {%- import '@ScaffoldCore/site/admin/_icons.html.twig' as icons -%}
+    <div class="flex flex-col gap-3 border-b border-gray-100 px-5 py-3 sm:flex-row sm:items-center sm:justify-between dark:border-neutral-800">
+        {%- if statuses %}
+            <div class="inline-flex rounded-lg bg-gray-100 p-0.5 text-xs font-medium dark:bg-neutral-800" role="tablist">
+                {%- for key, label in { all: 'All', published: 'Published', scheduled: 'Scheduled', draft: 'Drafts' } %}
+                    <button type="button" data-action="scaffold--admin-list#filter" data-status="{{ key }}" data-scaffold--admin-list-target="tab"
+                            class="rounded-md px-3 py-1 text-gray-600 [&.active]:bg-white [&.active]:text-gray-900 [&.active]:shadow-xs dark:text-neutral-400 dark:[&.active]:bg-neutral-700 dark:[&.active]:text-white{{ loop.first ? ' active' : '' }}">{{ label }}</button>
+                {%- endfor %}
+            </div>
+        {%- else %}<span></span>{% endif %}
+        <label class="relative block sm:w-72">
+            <span class="sr-only">Search</span>
+            <span class="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3 text-gray-400">{{ icons.icon('search', 'size-4') }}</span>
+            <input type="search" placeholder="{{ placeholder }}" data-scaffold--admin-list-target="search" data-action="input->scaffold--admin-list#filter"
+                   class="block w-full rounded-lg border-0 py-1.5 ps-9 pe-3 text-sm text-gray-900 shadow-xs ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-blue-600 dark:bg-neutral-900 dark:text-white dark:ring-neutral-700">
+        </label>
+    </div>
+{%- endmacro %}

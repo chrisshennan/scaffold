@@ -34,6 +34,7 @@
         "symfony/process": "8.2.*",
         "symfony/property-access": "8.2.*",
         "symfony/property-info": "8.2.*",
+        "symfony/rate-limiter": "8.2.*",
         "symfony/runtime": "8.2.*",
         "symfony/scheduler": "^8.2",
         "symfony/security-bundle": "8.2.*",

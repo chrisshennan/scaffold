@@ -49,3 +49,11 @@ services:
   Scaffold\CoreBundle\Form\User\MyAccountFormType:
       arguments:
           $userClass: '%scaffold_core.user_class%'
+
+  Scaffold\CoreBundle\Service\Newsletter\BeehiivNewsletterSubscriber:
+      arguments:
+          $apiKey: '%scaffold_core.newsletter.beehiiv_api_key%'
+          $publicationId: '%scaffold_core.newsletter.beehiiv_publication_id%'
+
+  Scaffold\CoreBundle\Service\Newsletter\NewsletterSubscriberInterface:
+      alias: Scaffold\CoreBundle\Service\Newsletter\BeehiivNewsletterSubscriber

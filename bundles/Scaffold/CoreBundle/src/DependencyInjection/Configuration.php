@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Scaffold\CoreBundle\DependencyInjection;
 
+use Scaffold\CoreBundle\Enum\WorkspaceRouting;
 use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 use Symfony\Component\Config\Definition\ConfigurationInterface;
 
@@ -15,6 +16,19 @@ final class Configuration implements ConfigurationInterface
 
         $treeBuilder->getRootNode()
             ->children()
+                ->booleanNode('registration_enabled')
+                    ->info('Serve /register, /verify/email and /register/thank-you. When false they return 404.')
+                    ->defaultTrue()
+                ->end()
+                ->booleanNode('password_reset_enabled')
+                    ->info('Serve /forgot-password and /reset-password. When false they return 404.')
+                    ->defaultTrue()
+                ->end()
+                ->enumNode('workspace_routing')
+                    ->info('How the workspace is resolved (decision scaffold/0001). "subdomain": multi-site, workspace admin at <workspace>.<domain>/admin. "path": single-site, workspace in the path, so the bare /admin returns 404 (/admin/login and /admin/logout are unaffected).')
+                    ->values(array_map(static fn (WorkspaceRouting $routing): string => $routing->value, WorkspaceRouting::cases()))
+                    ->defaultValue(WorkspaceRouting::SUBDOMAIN->value)
+                ->end()
                 ->scalarNode('user_class')
                     ->defaultValue('Scaffold\\CoreBundle\\Entity\\User')
                 ->end()
@@ -62,6 +76,13 @@ final class Configuration implements ConfigurationInterface
                                 ->scalarPrototype()->end()
                             ->end()
                         ->end()
+                    ->end()
+                ->end()
+                ->arrayNode('newsletter')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->scalarNode('beehiiv_api_key')->defaultValue('')->end()
+                        ->scalarNode('beehiiv_publication_id')->defaultValue('')->end()
                     ->end()
                 ->end()
                 ->arrayNode('subscription')

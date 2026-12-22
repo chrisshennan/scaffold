@@ -1,53 +1,54 @@
-<!-- ========== HEADER ========== -->
-<header class="sticky top-0 inset-x-0 flex flex-wrap md:justify-start md:flex-nowrap z-[48] w-full bg-gray-900 border-b text-sm py-2.5 dark:bg-neutral-950 dark:border-neutral-700">
-    <nav class="max-w-[85rem] mx-auto w-full flex md:grid md:grid-cols-3 md:gap-x-1 basis-full items-center w-full mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="me-5">
-            <!-- Logo -->
-            <a class="flex-none rounded-md text-xl inline-block font-semibold focus:outline-none focus:opacity-80 text-neutral-200" href="{{ path('homepage') }}" aria-label="{{ scaffold_core.site.name }}">
-                {{ scaffold_core.site.name }}
-            </a>
-            <!-- End Logo -->
+{# Public header (decision scaffold/0009). Configured by the theme_* variables documented in @ScaffoldCore/base.html.twig. #}
+{% import '@ScaffoldCore/layout/_ui.html.twig' as site %}
+{% set current_path = app.request.pathInfo %}
+{% set nav_link = 'rounded-full px-3 py-1.5 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-900/5 hover:text-gray-900 aria-[current=page]:bg-gray-900/5 aria-[current=page]:text-gray-900 dark:text-neutral-400 dark:hover:bg-white/5 dark:hover:text-white dark:aria-[current=page]:bg-white/10 dark:aria-[current=page]:text-white' %}
+<header class="sticky top-0 z-40 w-full border-b border-gray-900/5 bg-white/80 backdrop-blur-lg supports-[backdrop-filter]:bg-white/70 dark:border-white/10 dark:bg-neutral-950/80 dark:supports-[backdrop-filter]:bg-neutral-950/70">
+    <nav class="mx-auto flex h-16 w-full max-w-6xl items-center gap-x-6 px-4 sm:px-6 lg:px-8" aria-label="Main">
+        <a href="{{ path('homepage') }}" class="flex shrink-0 items-center gap-x-2.5 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" aria-label="{{ scaffold_core.site.name }} home">
+            {% if theme_logo %}
+                <img src="{{ theme_logo }}" alt="" class="size-8 rounded-full ring-1 ring-gray-900/10 dark:ring-white/10" width="32" height="32">
+            {% else %}
+                <span class="flex size-8 items-center justify-center rounded-lg bg-gradient-to-br from-brand-600 to-accent-500 text-sm font-bold text-white shadow-sm" aria-hidden="true">{{ scaffold_core.site.name|first|upper }}</span>
+            {% endif %}
+            <span class="text-base font-semibold tracking-tight text-gray-900 dark:text-white">{{ scaffold_core.site.name }}</span>
+        </a>
+
+        <div class="hidden items-center gap-x-1 md:flex">
+            {% for item in theme_nav %}
+                {% set active = item.active ?? (not (item.external ?? false) and (item.href == '/' ? current_path == '/' : current_path starts with item.href)) %}
+                <a href="{{ item.href }}" class="{{ nav_link }}"{% if active %} aria-current="page"{% endif %}{% if item.external ?? false %} target="_blank" rel="noopener"{% endif %}>{{ item.label }}</a>
+            {% endfor %}
         </div>
 
-        <div class="hidden md:block">
-
-        </div>
-
-        <div class="flex-1 flex flex-row justify-end items-center gap-1">
-{#            <!-- Collapse -->#}
-{#            <div class="md:hidden">#}
-{#                <button type="button" class="hs-collapse-toggle size-[38px] relative inline-flex justify-center items-center gap-x-2 text-sm font-semibold rounded-full border border-transparent text-white hover:bg-white/10 focus:outline-none focus:bg-white/10 disabled:opacity-50 disabled:pointer-events-none" id="hs-secondaru-navbar-collapse" aria-expanded="false" aria-controls="hs-secondaru-navbar" aria-label="Toggle navigation" data-hs-collapse="#hs-secondaru-navbar">#}
-{#                    <svg class="hs-collapse-open:hidden size-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" x2="21" y1="6" y2="6"/><line x1="3" x2="21" y1="12" y2="12"/><line x1="3" x2="21" y1="18" y2="18"/></svg>#}
-{#                    <svg class="hs-collapse-open:block shrink-0 hidden size-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>#}
-{#                    <span class="sr-only">Toggle navigation</span>#}
-{#                </button>#}
-{#            </div>#}
-{#            <!-- End Collapse -->#}
-
-
-{#            <button type="button" class="hs-dark-mode-active:block hidden hs-dark-mode font-medium text-gray-800 rounded-full hover:bg-gray-200 focus:outline-none focus:bg-gray-200 dark:text-neutral-200 dark:hover:bg-neutral-800 dark:focus:bg-neutral-800" data-hs-theme-click-value="dark" onclick="documentElement.classList.toggle('dark')">#}
-{#              <span class="group inline-flex shrink-0 justify-center items-center size-9">#}
-{#                <svg class="shrink-0 size-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">#}
-{#                  <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>#}
-{#                </svg>#}
-{#              </span>#}
-{#            </button>#}
-{#            <button type="button" class="hs-dark-mode-active:block block hs-dark-mode font-medium text-gray-800 rounded-full hover:bg-gray-200 focus:outline-none focus:bg-gray-200 dark:text-neutral-200 dark:hover:bg-neutral-800 dark:focus:bg-neutral-800" data-hs-theme-click-value="light" onclick="documentElement.classList.toggle('dark')">#}
-{#              <span class="group inline-flex shrink-0 justify-center items-center size-9">#}
-{#                <svg class="shrink-0 size-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">#}
-{#                  <circle cx="12" cy="12" r="4"></circle>#}
-{#                  <path d="M12 2v2"></path>#}
-{#                  <path d="M12 20v2"></path>#}
-{#                  <path d="m4.93 4.93 1.41 1.41"></path>#}
-{#                  <path d="m17.66 17.66 1.41 1.41"></path>#}
-{#                  <path d="M2 12h2"></path>#}
-{#                  <path d="M20 12h2"></path>#}
-{#                  <path d="m6.34 17.66-1.41 1.41"></path>#}
-{#                  <path d="m19.07 4.93-1.41 1.41"></path>#}
-{#                </svg>#}
-{#              </span>#}
-{#            </button>#}
+        <div class="ms-auto flex items-center gap-x-2">
+            {% if theme_login %}
+                <a href="{{ path('app_login') }}" class="hidden sm:inline-flex {{ site.button_class('ghost', 'sm') }}">Log in</a>
+            {% endif %}
+            {% if theme_cta %}
+                <div class="hidden sm:block">
+                    <a href="{{ theme_cta.href }}" class="{{ site.button_class('primary', 'sm') }}"{% if theme_cta.external ?? false %} target="_blank" rel="noopener"{% endif %}>{{ theme_cta.label }}</a>
+                </div>
+            {% endif %}
+            <button type="button" class="hs-collapse-toggle inline-flex size-9 items-center justify-center rounded-full text-gray-700 hover:bg-gray-900/5 md:hidden dark:text-neutral-300 dark:hover:bg-white/10"
+                    id="site-nav-toggle" aria-expanded="false" aria-controls="site-nav-mobile" aria-label="Toggle navigation" data-hs-collapse="#site-nav-mobile">
+                <svg class="size-5 hs-collapse-open:hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
+                <svg class="hidden size-5 hs-collapse-open:block" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
+            </button>
         </div>
     </nav>
+
+    <div id="site-nav-mobile" class="hs-collapse hidden w-full overflow-hidden transition-[height] duration-300 md:hidden" aria-labelledby="site-nav-toggle">
+        <div class="mx-auto max-w-6xl space-y-1 border-t border-gray-900/5 px-4 py-4 sm:px-6 dark:border-white/10">
+            {% for item in theme_nav %}
+                {% set active = item.active ?? (not (item.external ?? false) and (item.href == '/' ? current_path == '/' : current_path starts with item.href)) %}
+                <a href="{{ item.href }}" class="block {{ nav_link }} !rounded-lg !px-3 !py-2 !text-base"{% if active %} aria-current="page"{% endif %}{% if item.external ?? false %} target="_blank" rel="noopener"{% endif %}>{{ item.label }}</a>
+            {% endfor %}
+            {% if theme_login or theme_cta %}
+                <div class="flex flex-col gap-2 pt-3">
+                    {% if theme_login %}<a href="{{ path('app_login') }}" class="{{ site.button_class('secondary', 'md') }}">Log in</a>{% endif %}
+                    {% if theme_cta %}<a href="{{ theme_cta.href }}" class="{{ site.button_class('primary', 'md') }}"{% if theme_cta.external ?? false %} target="_blank" rel="noopener"{% endif %}>{{ theme_cta.label }}</a>{% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
 </header>
-<!-- ========== END HEADER ========== -->

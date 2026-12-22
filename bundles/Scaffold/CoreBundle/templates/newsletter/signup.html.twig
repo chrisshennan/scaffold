@@ -1,0 +1,31 @@
+{% extends '@ScaffoldCore/layout/page.html.twig' %}
+{% import '@ScaffoldCore/layout/_ui.html.twig' as site %}
+
+{% block title %}Newsletter · {{ scaffold_core.site.name }}{% endblock %}
+{% block page_eyebrow %}Newsletter{% endblock %}
+{% block page_title %}Subscribe to the newsletter{% endblock %}
+{% block page_lead %}Get the latest from {{ scaffold_core.site.name }} straight to your inbox. No spam, unsubscribe at any time.{% endblock %}
+{% block page_align %}center{% endblock %}
+{% block page_width %}max-w-3xl{% endblock %}
+
+{% block body %}
+    <div class="mx-auto max-w-md" data-controller="scaffold--newsletter" data-scaffold--newsletter-url-value="{{ path('scaffold_newsletter_subscribe_ajax') }}">
+        <form data-scaffold--newsletter-target="form" novalidate>
+            <input type="hidden" name="_token" value="{{ csrf_token(csrf_token_id) }}">
+            <input type="hidden" name="formToken" value="{{ form_token }}">
+            <div aria-hidden="true" style="position: absolute; left: -9999px; top: -9999px;">
+                <input type="text" name="website" tabindex="-1" autocomplete="off">
+            </div>
+
+            <div class="flex flex-col gap-3 sm:flex-row">
+                <label for="newsletter-email" class="sr-only">Email address</label>
+                <input id="newsletter-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com"
+                       data-scaffold--newsletter-target="email"
+                       class="min-w-0 flex-auto !rounded-full {{ site.input_class() }}">
+                <button type="submit" data-scaffold--newsletter-target="button" class="shrink-0 {{ site.button_class('primary', 'md') }}">Subscribe</button>
+            </div>
+
+            <p data-scaffold--newsletter-target="error" class="mt-3 hidden text-sm text-red-600 dark:text-red-400" role="alert"></p>
+        </form>
+    </div>
+{% endblock %}

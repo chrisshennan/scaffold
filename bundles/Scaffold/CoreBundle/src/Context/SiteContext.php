@@ -12,10 +12,10 @@ use Scaffold\CoreBundle\DTO\Config\TermsAndConditionsConfiguration;
 class SiteContext
 {
     public function __construct(
-        private(set) SiteConfiguration $site,
-        private(set) PrivacyPolicyConfiguration $privacyPolicy,
-        private(set) TermsAndConditionsConfiguration $termsAndConditions,
-        private(set) HostConfiguration $host,
+        public private(set) SiteConfiguration $site,
+        public private(set) PrivacyPolicyConfiguration $privacyPolicy,
+        public private(set) TermsAndConditionsConfiguration $termsAndConditions,
+        public private(set) HostConfiguration $host,
     ) {
     }
 }
