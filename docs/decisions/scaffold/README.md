@@ -20,5 +20,6 @@ Owned by Scaffold and copied into projects; don't edit these in a project.
 ## ui
 - [0008: Site admin UI: one bundle shell, extended by events, built from shared partials](0008-site-admin-ui.md)
 - [0009: Public theme: one bundle shell configured by variables, shared page layouts and UI macros](0009-public-theme.md)
+- [0010: Scaffold themes are Tailwind-only; theming is tokens, variables and template overrides](0010-tailwind-only-themes.md)
 
 ## Superseded

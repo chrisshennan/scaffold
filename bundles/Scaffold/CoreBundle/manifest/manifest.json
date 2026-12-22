@@ -134,6 +134,10 @@
                 "overwrite": true
             },
             {
+                "src": "docs/decisions/scaffold/0010-tailwind-only-themes.md",
+                "overwrite": true
+            },
+            {
                 "src": "docs/decisions/scaffold/README.md",
                 "overwrite": true
             }
