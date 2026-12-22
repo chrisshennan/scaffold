@@ -1,3 +1,9 @@
+{#
+    Email shell (decisions scaffold/0008, scaffold/0009). Deliberately simple: email clients ignore Tailwind and CSS
+    variables, so this uses inline styles with the default brand colour (Tailwind indigo-600 #4f46e5, indigo-500 #6366f1).
+    If your project changes the brand-* tokens in assets/styles/app.css, change the hex values here to match. Buttons in
+    child templates use bgcolor="#4f46e5" and class="btn".
+#}
 <!DOCTYPE html>
 <html lang="en" xmlns="http://www.w3.org/1999/xhtml">
 <head>
@@ -6,30 +12,33 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <title>{% block title %}{{ scaffold_core.site.name }}{% endblock %}</title>
 <style>
-  body, table, td { font-family: Georgia, 'Lora', 'Times New Roman', serif; }
-  body { margin: 0; padding: 0; background-color: #faf7f2; }
-  a { color: #d4820a; }
-  .btn:hover { background-color: #f0a830 !important; }
+  body, table, td { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, Helvetica, sans-serif; }
+  body { margin: 0; padding: 0; background-color: #f9fafb; }
+  a { color: #4f46e5; }
+  .btn:hover { background-color: #6366f1 !important; }
 </style>
 </head>
-<body style="margin: 0; padding: 0; background-color: #faf7f2;">
-<div style="display: none; max-height: 0; overflow: hidden; mso-hide: all; font-size: 1px; line-height: 1px; color: #faf7f2;">{% block preheader %}{% endblock %}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #faf7f2;">
+<body style="margin: 0; padding: 0; background-color: #f9fafb;">
+<div style="display: none; max-height: 0; overflow: hidden; mso-hide: all; font-size: 1px; line-height: 1px; color: #f9fafb;">{% block preheader %}{% endblock %}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #f9fafb;">
   <tr>
     <td align="center" style="padding: 32px 16px;">
-      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width: 600px; width: 100%; background-color: #ffffff; border: 1px solid #e0d8cc; border-radius: 8px; overflow: hidden;">
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width: 600px; width: 100%; background-color: #ffffff; border: 1px solid #e5e7eb; border-radius: 16px; overflow: hidden;">
         <tr>
-          <td style="background-color: #1a2c42; padding: 24px 32px;">
-            <span style="font-family: Georgia, 'Lora', 'Times New Roman', serif; font-size: 20px; color: #faf7f2;">{{ scaffold_core.site.name }}</span>
+          <td style="background-color: #4f46e5; height: 4px; font-size: 0; line-height: 0;">&nbsp;</td>
+        </tr>
+        <tr>
+          <td style="padding: 28px 32px 0;">
+            <span style="font-size: 18px; font-weight: 700; letter-spacing: -0.01em; color: #111827;">{{ scaffold_core.site.name }}</span>
           </td>
         </tr>
         <tr>
-          <td style="padding: 32px; font-family: Arial, 'DM Sans', Helvetica, sans-serif; font-size: 16px; line-height: 1.6; color: #2a2a2a;">
+          <td style="padding: 20px 32px 32px; font-size: 16px; line-height: 1.6; color: #374151;">
             {% block content %}{% endblock %}
           </td>
         </tr>
         <tr>
-          <td style="padding: 24px 32px; border-top: 1px solid #e0d8cc; font-family: Arial, 'DM Sans', Helvetica, sans-serif; font-size: 13px; line-height: 1.5; color: #6b6b6b;">
+          <td style="padding: 20px 32px; border-top: 1px solid #e5e7eb; font-size: 13px; line-height: 1.5; color: #6b7280;">
             {% block footer %}
               {{ scaffold_core.site.name }} &mdash; {{ scaffold_core.site.strapline }}
             {% endblock %}
