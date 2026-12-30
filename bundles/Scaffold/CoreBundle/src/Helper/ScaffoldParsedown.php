@@ -25,43 +25,38 @@ class ScaffoldParsedown extends Parsedown
     }
 
     /**
-     * @param array{
-     *     body: string,
-     *     indent: int,
-     *     text: string,
-     * } $Line
+     * Gives h2 and h3 headings an id and records them for the "On this page" links.
      *
-     * @return array{
-     *   element: array{
-     *     name: 'h1|h2'|'h3'|'h4'|'h5'|'h6',
-     *     text: string,
-     *     handler: string
-     *   }
-     * }
+     * @param array<string, mixed> $Line
+     *
+     * @return array<string, mixed>|null
      */
-    protected function blockHeader($Line): array
+    protected function blockHeader($Line): ?array
     {
         $block = parent::blockHeader($Line);
 
-        if (!in_array($block['element']['name'], ['h2', 'h3'])) {
+        if ($block === null || !in_array($block['element']['name'], ['h2', 'h3'], true)) {
             return $block;
         }
 
-        if (isset($block['element']['text'])) {
-            $text = $block['element']['text'];
+        // Parsedown 1.8 holds the heading's Markdown in the handler; 1.7 held it in "text".
+        $text = $block['element']['handler']['argument'] ?? $block['element']['text'] ?? null;
 
-            // Generate slug using Symfony's AsciiSlugger
-            $slug = $this->slugger->slug(strip_tags($text))->lower()->toString();
+        if (!is_string($text)) {
+            return $block;
+        }
 
-            // Add the ID attribute
-            $block['element']['attributes'] = ['id' => $slug];
+        $title = str_replace(['`', '**'], '', strip_tags($text));
+        $slug = $this->slugger->slug($title)->lower()->toString();
+        $block['element']['attributes'] = ['id' => $slug];
 
-            if ($block['element']['name'] === 'h3') {
-                $last = end($this->headerSections);
-                $last->children[] = new PageLink($text, '#'.$slug);
-            } else {
-                $this->headerSections[] = new PageLink($text, '#'.$slug);
-            }
+        $link = new PageLink($title, '#'.$slug);
+        $parent = end($this->headerSections);
+
+        if ($block['element']['name'] === 'h3' && $parent !== false) {
+            $parent->children[] = $link;
+        } else {
+            $this->headerSections[] = $link;
         }
 
         return $block;
