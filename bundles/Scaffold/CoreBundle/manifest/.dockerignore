@@ -28,5 +28,6 @@
 !/tests/
 
 # Ignore unnecessary files inside allowed directories
+/public/uploads/
 **/.DS_Store
 bundles/**/vendor

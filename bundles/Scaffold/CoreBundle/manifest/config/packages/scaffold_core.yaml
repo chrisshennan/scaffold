@@ -21,6 +21,11 @@ scaffold_core:
     analytics:
         plausible:
             domain: '%env(default::PLAUSIBLE_DOMAIN)%'
+    # Optional uptime pings (Healthchecks, StatusCake), a list of URLs per monitor name.
+    # monitoring:
+    #     ping_urls:
+    #         webhook_queue_processing:
+    #             - "https://hc-ping.com/your-check-uuid"
     subscription:
         cancellation_refund_window_days: 14
         plans:

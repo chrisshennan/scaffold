@@ -16,6 +16,8 @@
     <php>
         <ini name="display_errors" value="1" />
         <ini name="error_reporting" value="-1" />
+        <!-- Functional tests parse full HTML pages (incl. debug error pages) with DomCrawler; 128M (PHP default, CI image) runs out late in the suite. -->
+        <ini name="memory_limit" value="512M" />
 
         <server name="KERNEL_CLASS" value="App\Kernel" />
         <server name="APP_ENV" value="test" force="true" />

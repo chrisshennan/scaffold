@@ -19,6 +19,8 @@ variables:
     PHP_DEV_IMAGE: chrisshennan/scaffold-php:8.5-dev
     # BuildKit builds stages in parallel; BUILDKIT_INLINE_CACHE (below) makes pushed images usable with --cache-from
     DOCKER_BUILDKIT: "1"
+    # Throwaway password for the CI-only MySQL service (never used outside the test job)
+    CI_DB_PASSWORD: ci-test-db-password
 
 stages:
     - build_test
@@ -53,13 +55,14 @@ app_test:
         - name: mysql:8.0.45
           alias: mysql
           variables:
-              MYSQL_ROOT_PASSWORD: letmein!
+              MYSQL_ROOT_PASSWORD: $CI_DB_PASSWORD
               HEALTHCHECK_TCP_PORT: 3306
     variables:
         GIT_STRATEGY: none
         APP_ENV: test
         APP_RELEASE: ${CI_COMMIT_SHORT_SHA}
         MYSQL_HOST: mysql
+        MYSQL_PASSWORD: $CI_DB_PASSWORD
     before_script:
         - cd /app
         - ./bin/console doctrine:database:create
@@ -110,25 +113,28 @@ app_build_release:
         - docker push ${CI_REGISTRY_IMAGE}:app-${RELEASE}
         - docker push ${CI_REGISTRY_IMAGE}:app-latest
     rules:
-        - if: $CI_COMMIT_TAG =~ /\d+\.\d+\.\d+$/
+        - if: $CI_COMMIT_TAG =~ /^v?\d+\.\d+\.\d+$/
           variables:
               RELEASE: $CI_COMMIT_TAG
           when: on_success
         - when: never
 
 # ILLUSTRATION: deploys a tagged release over SSH. It only runs when the PROD_SSH_* CI/CD variables
-# are defined for the project, so it is skipped in the Scaffold repository itself.
+# are defined for the project, so it is skipped in the Scaffold repository itself. Once it runs it fails (rather than
+# skipping silently) if a PROD_SSH_* variable is missing, e.g. a protected variable on an unprotected tag.
 # See https://buildwithscaffold.com/docs for the full deployment guide.
 deploy_production:
     environment: production
     stage: prod_deploy
     image: alpine
     before_script:
+        - for v in PROD_SSH_HOST PROD_SSH_USER PROD_SSH_KEY PROD_SSH_KNOWN_HOSTS; do eval "test -n \"\${$v}\"" || { echo "$v is not set for this job (protected variable on an unprotected tag, or environment scope?)"; exit 1; }; done
         - apk add --no-cache openssh-client rsync
         - eval $(ssh-agent -s)
         - echo "$PROD_SSH_KEY" | base64 -d | tr -d '\r' | ssh-add -
         - mkdir -p ~/.ssh && chmod 700 ~/.ssh
-        - echo "$PROD_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+        - test -n "$PROD_SSH_KNOWN_HOSTS" || { echo "PROD_SSH_KNOWN_HOSTS is empty"; exit 1; }
+        - printf '%s\n' "$PROD_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
         - chmod 644 ~/.ssh/known_hosts
     variables:
         DEPLOY_DIR: /opt/scaffold/sites/$SITE_NAME
@@ -137,20 +143,15 @@ deploy_production:
         - mkdir -p deploy_production
         - cp config/deploy/compose.yaml deploy_production/
         - cp config/deploy/post-install.sh deploy_production/
-        - |
-            cat > deploy_production/.env << EOF
-            APP_NAME=$(echo ${SITE_NAME} | tr '.' '_')
-            CI_REGISTRY_IMAGE=${CI_REGISTRY_IMAGE}
-            APP_RELEASE=${CI_COMMIT_TAG}
-            EOF
+        - printf 'APP_NAME=%s\nCI_REGISTRY_IMAGE=%s\nAPP_RELEASE=%s\n' "$(echo "$SITE_NAME" | tr '.' '_')" "$CI_REGISTRY_IMAGE" "$CI_COMMIT_TAG" > deploy_production/.env
 
         # Copy to remote
-        - rsync -az --mkpath deploy_production/ $PROD_SSH_USER@$PROD_SSH_HOST:$DEPLOY_DIR/
+        - rsync -az --mkpath -e 'ssh -o StrictHostKeyChecking=yes' deploy_production/ $PROD_SSH_USER@$PROD_SSH_HOST:$DEPLOY_DIR/
 
         # Run post-install the remote server
-        - ssh $PROD_SSH_USER@$PROD_SSH_HOST "cd $DEPLOY_DIR && bash post-install.sh"
+        - ssh -o StrictHostKeyChecking=yes $PROD_SSH_USER@$PROD_SSH_HOST "cd $DEPLOY_DIR && bash post-install.sh"
     rules:
-        - if: $CI_COMMIT_TAG =~ /\d+\.\d+\.\d+$/ && $PROD_SSH_HOST
+        - if: $CI_COMMIT_TAG =~ /^v?\d+\.\d+\.\d+$/ && $PROD_SSH_HOST
           variables:
               RELEASE: $CI_COMMIT_TAG
           when: on_success

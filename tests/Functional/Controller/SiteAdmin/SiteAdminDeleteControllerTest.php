@@ -6,7 +6,6 @@ namespace App\Tests\Functional\Controller\SiteAdmin;
 
 use App\Factory\AuthorFactory;
 use App\Factory\BlogContentFactory;
-use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -16,8 +15,11 @@ use Scaffold\CoreBundle\Entity\Author;
 use Scaffold\CoreBundle\Entity\BlogContent;
 use Scaffold\CoreBundle\Entity\User;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Zenstruck\Foundry\Test\Factories;
+
+use function strlen;
 
 /**
  * @internal
@@ -107,7 +109,10 @@ final class SiteAdminDeleteControllerTest extends WebTestCase
         $crawler = $client->request('GET', $editPath);
         self::assertResponseIsSuccessful();
 
-        return (string) $crawler->filter('input[name="_token"]')->first()->attr('value');
+        // The edit form has its own CSRF field; take the one from the delete form (action = the item URL, no /edit).
+        $deleteAction = substr($editPath, 0, -strlen('/edit'));
+
+        return (string) $crawler->filter('form[action="'.$deleteAction.'"] input[name="_token"]')->attr('value');
     }
 
     private function getEntityManager(): EntityManagerInterface
