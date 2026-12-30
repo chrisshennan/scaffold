@@ -1,5 +1,13 @@
 {
     email [your@email.address]
+
+    # Only when Caddy sits behind another reverse proxy on a private network (e.g. Traefik terminating TLS):
+    # trust it so Caddy keeps the client's X-Forwarded-For/-Proto instead of replacing them with the proxy's
+    # address and "http". Leave commented out when Caddy faces the internet (as in config/deploy/compose.yaml):
+    # a connection relayed by Docker's userland proxy can then come from a private address and spoof the headers.
+    # servers {
+    #     trusted_proxies static private_ranges
+    # }
 }
 
 (common) {

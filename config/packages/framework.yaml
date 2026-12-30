@@ -14,3 +14,11 @@ when@test:
         test: true
         session:
             storage_factory_id: session.storage.factory.mock_file
+
+when@prod:
+    framework:
+        # PHP-FPM is only reached through Caddy (and any proxy in front of it) over private Docker networks, so any
+        # private-range peer is one of our proxies. Without this, getClientIp() is Caddy's container IP for every
+        # visitor (one shared rate limit, e.g. newsletter signups) and isSecure() is false behind TLS.
+        trusted_proxies: 'PRIVATE_SUBNETS'
+        trusted_headers: ['x-forwarded-for', 'x-forwarded-proto']
