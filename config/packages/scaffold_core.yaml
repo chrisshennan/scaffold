@@ -17,6 +17,10 @@ scaffold_core:
         site_url: "https://example.com"
         jurisdiction: "England and Wales"
         payment_provider: "Lemon Squeezy"
+    # Plausible analytics: on when PLAUSIBLE_DOMAIN is set (production only), public pages and anonymous visitors only.
+    analytics:
+        plausible:
+            domain: '%env(default::PLAUSIBLE_DOMAIN)%'
     subscription:
         cancellation_refund_window_days: 14
         plans:

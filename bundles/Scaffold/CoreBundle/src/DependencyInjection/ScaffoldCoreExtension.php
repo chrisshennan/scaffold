@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Scaffold\CoreBundle\DependencyInjection;
 
+use Scaffold\CoreBundle\Analytics\AnalyticsConfiguration;
 use Scaffold\CoreBundle\Context\SiteContext;
 use Scaffold\CoreBundle\DTO\Config\HostConfiguration;
 use Scaffold\CoreBundle\DTO\Config\PrivacyPolicyConfiguration;
@@ -65,6 +66,7 @@ final class ScaffoldCoreExtension extends Extension implements PrependExtensionI
             'globals' => [
                 'scaffold_core' => '@'.SiteContext::class,
                 'scaffold_auth' => '@'.AuthFeatures::class,
+                'scaffold_analytics' => '@'.AnalyticsConfiguration::class,
             ],
         ]);
 
@@ -109,6 +111,12 @@ final class ScaffoldCoreExtension extends Extension implements PrependExtensionI
                 '$registrationEnabled' => $config['registration_enabled'],
                 '$passwordResetEnabled' => $config['password_reset_enabled'],
                 '$workspaceRouting' => WorkspaceRouting::from($config['workspace_routing']),
+            ]);
+
+        $container->register(AnalyticsConfiguration::class, AnalyticsConfiguration::class)
+            ->setArguments([
+                '$plausibleDomain' => $config['analytics']['plausible']['domain'],
+                '$plausibleScriptSrc' => $config['analytics']['plausible']['script_src'],
             ]);
 
         $container->register(SiteConfiguration::class, SiteConfiguration::class)

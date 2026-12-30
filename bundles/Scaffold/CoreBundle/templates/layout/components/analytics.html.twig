@@ -1,0 +1,9 @@
+{#
+    Plausible analytics (scaffold_core.analytics.plausible). Rendered only when a domain is configured and only for
+    anonymous visitors, so no page behind a login (my account, workspace, admin) is ever tracked and logged-in users
+    (e.g. the owner) aren't counted. The site admin and login pages use their own layouts and never include it.
+    Override `{% block analytics %}{% endblock %}` in a template to switch it off for that page.
+#}
+{% if scaffold_analytics.plausibleEnabled and app.user is null %}
+    <script defer data-domain="{{ scaffold_analytics.plausibleDomain }}" src="{{ scaffold_analytics.plausibleScriptSrc }}"></script>
+{% endif %}

@@ -27,7 +27,7 @@ export default class extends Controller {
 
             if (response.ok) {
                 const data = await response.json();
-                window.location.assign(data.redirect);
+                this.trackSignupThen(() => window.location.assign(data.redirect));
 
                 return;
             }
@@ -47,7 +47,27 @@ export default class extends Controller {
         this.buttonTarget.disabled = false;
     }
 
-    showError(message) {
+    // Sends a "Newsletter Signup" event when Plausible is loaded (scaffold_core.analytics.plausible), then runs next.
+    // The redirect waits for Plausible's callback, at most 1s, so a blocked or slow script never stops the signup.
+    trackSignupThen(next) {
+        if (typeof window.plausible !== 'function') {
+            next();
+
+            return;
+        }
+
+        let done = false;
+        const once = () => {
+            if (!done) {
+                done = true;
+                next();
+            }
+        };
+        window.plausible('Newsletter Signup', {callback: once});
+        setTimeout(once, 1000);
+    }
+
+        showError(message) {
         this.errorTarget.textContent = message;
         this.errorTarget.classList.remove('hidden');
     }
