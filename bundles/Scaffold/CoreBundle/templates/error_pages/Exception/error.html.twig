@@ -1,0 +1,31 @@
+{#
+    Error page for every status code, shown when debug is off. Deliberately self-contained: it must still render when the
+    database or session is what failed, so no app.user, no navbar and no database-backed content.
+
+    Override in the app with templates/bundles/TwigBundle/Exception/error.html.twig, or error404.html.twig etc. for one
+    status. Preview in dev at /_error/404.
+#}
+{% set messages = {
+    403: { title: 'Access denied', message: 'You don’t have permission to view this page.' },
+    404: { title: 'Page not found', message: 'The page you’re looking for doesn’t exist or has moved.' },
+} %}
+{% set error = messages[status_code] ?? { title: 'Something went wrong', message: 'Sorry, we couldn’t complete your request. Please try again in a moment.' } %}
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>{{ error.title }} · {{ scaffold_core.site.name }}</title>
+    {% include '@ScaffoldCore/layout/components/themeInit.html.twig' %}
+    {{ importmap('app') }}
+</head>
+<body class="flex min-h-full flex-col items-center justify-center bg-white px-4 py-16 text-center text-gray-900 antialiased dark:bg-neutral-950 dark:text-neutral-100">
+    <main>
+        <p class="text-sm font-semibold text-brand-600 dark:text-brand-400">{{ status_code }}</p>
+        <h1 class="mt-3 text-3xl font-bold tracking-tight sm:text-5xl">{{ error.title }}</h1>
+        <p class="mt-4 text-lg text-gray-600 dark:text-neutral-400">{{ error.message }}</p>
+        <a href="/" class="mt-8 inline-flex rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Back to {{ scaffold_core.site.name }}</a>
+    </main>
+</body>
+</html>
