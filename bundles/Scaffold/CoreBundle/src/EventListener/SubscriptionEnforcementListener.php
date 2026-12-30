@@ -8,21 +8,21 @@ use DateTimeImmutable;
 use Scaffold\CoreBundle\Entity\AbstractUser;
 use Scaffold\CoreBundle\Entity\AbstractWorkspace;
 use Scaffold\CoreBundle\Enum\WorkspaceSubscriptionStatus;
-use Scaffold\CoreBundle\Repository\WorkspaceRepository;
+use Scaffold\CoreBundle\Workspace\ResolvedWorkspace;
+use Scaffold\CoreBundle\Workspace\WorkspaceResolverInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
-use Symfony\Component\Uid\Uuid;
 
 #[AsEventListener(event: KernelEvents::REQUEST, priority: -10)]
 final class SubscriptionEnforcementListener
 {
     public function __construct(
         private readonly Security $security,
-        private readonly WorkspaceRepository $workspaceRepository,
+        private readonly WorkspaceResolverInterface $workspaceResolver,
     ) {
     }
 
@@ -32,19 +32,8 @@ final class SubscriptionEnforcementListener
             return;
         }
 
-        // Routing matches against the decoded path, so enforcement must too.
-        $path = rawurldecode($event->getRequest()->getPathInfo());
-
-        if (!preg_match('#^/workspace/(?<workspaceId>[^/]+)(?<rest>/.*)?$#', $path, $matches)) {
-            return;
-        }
-
-        $rest = $matches['rest'] ?? '';
-        if ($rest === '/subscribe' || str_starts_with($rest, '/subscribe/')) {
-            return;
-        }
-
-        if (!Uuid::isValid($matches['workspaceId'])) {
+        $resolved = $this->workspaceResolver->resolve($event->getRequest());
+        if (!$resolved instanceof ResolvedWorkspace) {
             return;
         }
 
@@ -57,9 +46,9 @@ final class SubscriptionEnforcementListener
             return;
         }
 
-        $workspace = $this->workspaceRepository->find($matches['workspaceId']);
-        if (!$workspace instanceof AbstractWorkspace || !$workspace->getUsers()->contains($user)) {
-            // Not a valid/accessible workspace - let routing/authorization handle the 404/403.
+        $workspace = $resolved->workspace;
+        if (!$workspace->getUsers()->contains($user)) {
+            // Not the user's workspace - let routing/authorization handle the 404/403.
             return;
         }
 
@@ -77,7 +66,7 @@ final class SubscriptionEnforcementListener
             }
         }
 
-        $event->setResponse(new RedirectResponse(sprintf('/workspace/%s/subscribe', $workspace->getId())));
+        $event->setResponse(new RedirectResponse($resolved->subscribeUrl));
     }
 
     private function hasExpiredSubscription(AbstractWorkspace $workspace): bool

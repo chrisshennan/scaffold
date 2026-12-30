@@ -5,6 +5,7 @@ Owned by Scaffold and copied into projects; don't edit these in a project.
 ## architecture
 - [0001: A workspace is the tenant, and admin URLs follow from it](0001-workspace-is-the-tenant-and-admin-urls.md)
 - [0003: Project-specific changes live in the app, never in the shared bundle](0003-project-specifics-live-in-the-app-not-the-bundle.md)
+- [0011: A request's workspace is found by a replaceable resolver](0011-workspace-resolution-is-a-replaceable-resolver.md)
 
 ## tooling
 - [0002: Keep personal tooling out of committed files](0002-keep-personal-tooling-out-of-committed-files.md)

@@ -138,6 +138,10 @@
                 "overwrite": true
             },
             {
+                "src": "docs/decisions/scaffold/0011-workspace-resolution-is-a-replaceable-resolver.md",
+                "overwrite": true
+            },
+            {
                 "src": "docs/decisions/scaffold/README.md",
                 "overwrite": true
             }

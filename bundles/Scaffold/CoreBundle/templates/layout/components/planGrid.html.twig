@@ -2,7 +2,7 @@
     Pricing cards (decision scaffold/0009). Vars:
       plans      scaffold_core.subscription.plans entries (name, description, price_label, plan_id)
       action     'register' (link to sign-up, pricing page) or 'checkout' (POST to checkout, needs workspace)
-      workspace  required for 'checkout'
+      workspace  for 'checkout' in single-site (path) mode; omit when the workspace comes from the host
     The last plan is highlighted (usually the annual / best-value plan).
 #}
 {% import '@ScaffoldCore/layout/_ui.html.twig' as site %}
@@ -20,7 +20,7 @@
             <p class="mt-6 text-4xl font-bold tracking-tight {{ featured ? 'text-white' : 'text-gray-900 dark:text-white' }}">{{ plan.price_label }}</p>
             <div class="mt-8 flex flex-1 items-end">
                 {% if action == 'checkout' %}
-                    <form method="post" action="{{ path('app_subscribe_checkout', { workspace: workspace.id, planId: plan.plan_id }) }}" data-turbo="false" class="w-full">
+                    <form method="post" action="{{ path('app_subscribe_checkout', workspace|default ? { workspace: workspace.id, planId: plan.plan_id } : { planId: plan.plan_id }) }}" data-turbo="false" class="w-full">
                         <button type="submit" class="w-full {{ site.button_class(featured ? 'primary' : 'secondary', 'md') }}">Get started</button>
                     </form>
                 {% elseif scaffold_auth.registrationEnabled %}

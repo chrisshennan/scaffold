@@ -12,5 +12,5 @@
     {% for message in app.flashes('warning') %}
         <div class="mx-auto mb-8 max-w-4xl">{{ site.alert(message, 'warning') }}</div>
     {% endfor %}
-    {% include '@ScaffoldCore/layout/components/planGrid.html.twig' with { plans: plans, action: 'checkout', workspace: workspace } only %}
+    {% include '@ScaffoldCore/layout/components/planGrid.html.twig' with { plans: plans, action: 'checkout', workspace: workspace|default(null) } only %}
 {% endblock %}

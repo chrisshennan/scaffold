@@ -57,3 +57,7 @@ services:
 
   Scaffold\CoreBundle\Service\Newsletter\NewsletterSubscriberInterface:
       alias: Scaffold\CoreBundle\Service\Newsletter\BeehiivNewsletterSubscriber
+
+  # Single-site default (workspace in the path). A multi-site project aliases this interface to its own resolver.
+  Scaffold\CoreBundle\Workspace\WorkspaceResolverInterface:
+      alias: Scaffold\CoreBundle\Workspace\PathWorkspaceResolver

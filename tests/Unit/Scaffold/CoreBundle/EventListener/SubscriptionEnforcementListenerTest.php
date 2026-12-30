@@ -11,6 +11,9 @@ use PHPUnit\Framework\TestCase;
 use Scaffold\CoreBundle\Entity\User;
 use Scaffold\CoreBundle\EventListener\SubscriptionEnforcementListener;
 use Scaffold\CoreBundle\Repository\WorkspaceRepository;
+use Scaffold\CoreBundle\Workspace\PathWorkspaceResolver;
+use Scaffold\CoreBundle\Workspace\ResolvedWorkspace;
+use Scaffold\CoreBundle\Workspace\WorkspaceResolverInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -91,6 +94,51 @@ final class SubscriptionEnforcementListenerTest extends TestCase
         self::assertFalse($event->hasResponse());
     }
 
+    public function testRedirectsToTheSubscribeUrlGivenByTheResolver(): void
+    {
+        $user = new User();
+        $workspace = new Workspace();
+        $workspace->addUser($user);
+
+        $security = $this->createMock(Security::class);
+        $security->method('isGranted')->willReturn(true);
+        $security->method('getUser')->willReturn($user);
+
+        $resolver = $this->createStub(WorkspaceResolverInterface::class);
+        $resolver->method('resolve')->willReturn(new ResolvedWorkspace($workspace, '/admin/subscribe'));
+
+        $event = new RequestEvent(
+            $this->createMock(HttpKernelInterface::class),
+            Request::create('/admin/anything'),
+            HttpKernelInterface::MAIN_REQUEST,
+        );
+
+        (new SubscriptionEnforcementListener($security, $resolver))($event);
+
+        $response = $event->getResponse();
+        self::assertInstanceOf(RedirectResponse::class, $response);
+        self::assertSame('/admin/subscribe', $response->getTargetUrl());
+    }
+
+    public function testNoEnforcementWhenTheResolverFindsNoWorkspace(): void
+    {
+        $security = $this->createMock(Security::class);
+        $security->expects(self::never())->method('isGranted');
+
+        $resolver = $this->createStub(WorkspaceResolverInterface::class);
+        $resolver->method('resolve')->willReturn(null);
+
+        $event = new RequestEvent(
+            $this->createMock(HttpKernelInterface::class),
+            Request::create('/admin/anything'),
+            HttpKernelInterface::MAIN_REQUEST,
+        );
+
+        (new SubscriptionEnforcementListener($security, $resolver))($event);
+
+        self::assertFalse($event->hasResponse());
+    }
+
     private function dispatch(string $path, Security $security, WorkspaceRepository $repository): RequestEvent
     {
         $event = new RequestEvent(
@@ -99,7 +147,7 @@ final class SubscriptionEnforcementListenerTest extends TestCase
             HttpKernelInterface::MAIN_REQUEST,
         );
 
-        (new SubscriptionEnforcementListener($security, $repository))($event);
+        (new SubscriptionEnforcementListener($security, new PathWorkspaceResolver($repository)))($event);
 
         return $event;
     }
